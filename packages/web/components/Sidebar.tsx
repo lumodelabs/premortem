@@ -50,7 +50,7 @@ export function Sidebar({
 
       <button type="button" className="btn hide-m" style={{ justifyContent: 'space-between' }} onClick={onNew}>
         <span>New simulation</span>
-        <kbd className="muted">⌘N</kbd>
+        <kbd className="muted">N</kbd>
       </button>
 
       {nodes ? (

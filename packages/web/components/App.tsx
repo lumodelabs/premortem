@@ -148,10 +148,12 @@ export function App() {
     }
   }, [text, network]);
 
-  // ⌘/Ctrl+N: new simulation. Esc: cancel a running one.
+  // N: new simulation (not while typing; ⌘/Ctrl+N stays the browser's). Esc: cancel a running one.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'n') {
+      const typing = e.target instanceof HTMLElement && (e.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName));
+      const plain = !e.metaKey && !e.ctrlKey && !e.altKey && !e.repeat;
+      if (plain && !typing && e.key.toLowerCase() === 'n') {
         e.preventDefault();
         newSimulation();
       } else if (e.key === 'Escape' && phase.kind === 'running') cancel();
