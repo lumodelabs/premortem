@@ -1,6 +1,7 @@
 import { fetchAccount, fetchLastBlock, PublicKey, Field, TokenId, initializeBindings } from 'o1js';
 import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { ChainAccount, DEFAULT_TOKEN_ID, NetworkState, PremortemError, StateSource } from './types.js';
 
 export interface NetworkConfig {
@@ -43,6 +44,36 @@ export async function withEndpoints<T>(endpoints: string[], what: string, fn: (u
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+/*
+ * o1js keeps ONE process-wide list of fallback nodes (`Mina.Network({ mina: [a, b] })` sets it) and races it against
+ * the URL of every request, taking the first answer. So a caller's own config would decide what we read: a node that
+ * is still syncing answers first with "no such account", or the list even points at another network. The public API can
+ * set that list but not read it, hence the module path. It is emptied only while our own requests are running.
+ */
+// getBuiltinModule: bundlers (Turbopack) otherwise follow the resolve() statically and fail on o1js' CJS build
+const o1jsDir = dirname(process.getBuiltinModule('node:module').createRequire(import.meta.url).resolve('o1js'));
+const o1jsFetchModule = pathToFileURL(join(o1jsDir, 'lib/mina/v1/fetch.js')).href;
+const none: string[] = [];
+let running = 0;
+let callersFallbacks: string[] = none;
+
+async function withoutCallerFallbacks<T>(fn: () => Promise<T>): Promise<T> {
+  const { networkConfig } = await import(/* turbopackIgnore: true */ /* webpackIgnore: true */ o1jsFetchModule);
+  if (!Array.isArray(networkConfig?.minaFallbackEndpoints)) {
+    throw new PremortemError('o1js no longer exposes its fallback node list where premortem expects it.', 'internal');
+  }
+  if (running++ === 0) {
+    callersFallbacks = networkConfig.minaFallbackEndpoints;
+    networkConfig.minaFallbackEndpoints = none;
+  }
+  try {
+    return await fn();
+  } finally {
+    // put it back, unless the caller configured a new network in the meantime
+    if (--running === 0 && networkConfig.minaFallbackEndpoints === none) networkConfig.minaFallbackEndpoints = callersFallbacks;
+  }
+}
+
 /**
  * Live chain state through o1js' GraphQL helpers. Tries the configured endpoints in order.
  *
@@ -76,10 +107,12 @@ export class GraphqlSource implements StateSource {
   protected async fetchOnce(publicKey: string, tokenId: string): Promise<ChainAccount | undefined> {
     await initializeBindings();
     return withEndpoints(this.endpoints, `fetch account ${publicKey}`, async (url) => {
-      const res: any = await fetchAccount(
-        { publicKey: PublicKey.fromBase58(publicKey), tokenId: tokenId === DEFAULT_TOKEN_ID ? undefined : Field.from(TokenId.fromBase58(tokenId)) },
-        url,
-        { timeout: this.timeoutMs }
+      const res: any = await withoutCallerFallbacks(() =>
+        fetchAccount(
+          { publicKey: PublicKey.fromBase58(publicKey), tokenId: tokenId === DEFAULT_TOKEN_ID ? undefined : Field.from(TokenId.fromBase58(tokenId)) },
+          url,
+          { timeout: this.timeoutMs }
+        )
       );
       if (res.account) return res.account as ChainAccount;
       const status = res.error?.statusCode;
@@ -92,7 +125,7 @@ export class GraphqlSource implements StateSource {
 
   async getNetworkState(): Promise<NetworkState> {
     await initializeBindings();
-    return withEndpoints(this.endpoints, 'fetch the last block', (url) => fetchLastBlock(url));
+    return withEndpoints(this.endpoints, 'fetch the last block', (url) => withoutCallerFallbacks(() => fetchLastBlock(url)));
   }
 }
 
