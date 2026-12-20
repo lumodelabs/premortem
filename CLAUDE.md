@@ -33,7 +33,7 @@ Full spec: `docs/PRD.md`. Roadmap and progress: `steps.md`.
 - **Pre-flight layer (JS):** needed regardless: nonce, actionState, provedState, receiptChainHash preconditions cannot be mirrored.
 - **Approach B (JS re-implementation) / C (Lightnet):** fallbacks, not needed so far.
 
-The ledger reports an underfunded sender as `Overflow`, and a new account whose creation fee nobody pays as `Invalid_fee_excess`; explainers translate both. The pool is not the ledger: a fee below 0.001 MINA is refused by the node before any block, so pre-flight raises `Fee_below_pool_minimum` (found on devnet). Other pool rules are not modelled. `simulate()` restores o1js' previous active network instance when it finishes.
+The ledger reports an underfunded sender as `Overflow`, and a new account whose creation fee nobody pays as `Invalid_fee_excess`; explainers translate both. The pool is not the ledger: a fee below 0.001 MINA is refused by the node before any block, so pre-flight raises `Fee_below_pool_minimum` (found on devnet). Other pool rules are not modelled. `simulate()` restores o1js' previous active network instance when it finishes. o1js races a process-wide fallback node list against every request, so `GraphqlSource` empties it (via the module path) around its own fetches; recheck this on any o1js bump.
 
 `simulate()` returns `status: 'unsupported'` (never `success`) when it cannot judge a transaction, e.g. a custom token whose owner does not take part in the transaction.
 

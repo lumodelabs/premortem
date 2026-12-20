@@ -34,7 +34,7 @@ Date: 2026-12-18. Method: deploy a small zkApp to devnet, build each transaction
 ## What the run found (all fixed, with tests)
 
 1. `simulate()` left o1js' global active network on its scratch `LocalBlockchain`, so a caller that simulated and then called `tx.send()` in the same process sent to the scratch chain. It now restores the previous instance (also when the run throws). CLI, web and MCP never send, so they were not affected.
-2. The node sometimes answers `account: null` for an account that exists. `GraphqlSource` now asks up to 3 times and reports "not found" only after identical answers. Errors are not retried there. Attempt-1 results that may have been hit by this are kept in the results file as `#attempt1` rows and are **not counted**. That this caused them is likely but **not proven**: the null answer did not recur in later runs.
+2. premortem sometimes read `account: null` for an account that exists. **Cause found on 2026-12-20:** o1js keeps one process-wide list of fallback nodes (set by `Mina.Network({ mina: [a, b] })`) and races it against every request, taking the first answer, so the caller's unsynced second node could answer for premortem. The harness configured exactly that. `GraphqlSource` now empties that list while its own requests run (`source-fallbacks.test.ts` reproduces the race offline). It also asks up to 3 times before reporting "not found"; that alone did not help against the race. The `#attempt1` rows in the results file are consistent with this cause, but were not re-run to prove it, and stay **not counted**. Still possible: if the first node errors and a fallback that is behind answers "not found", premortem believes it.
 3. Pool minimum fee (above).
 
 ## Caveats
