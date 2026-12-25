@@ -164,7 +164,7 @@ function ResultScreen({ result: r, details = {}, snippets = {}, network, actions
   const n = r.failures.length;
   const first = r.failures[0];
   const m = r.meta;
-  const how = r.transaction ? `, found by its hash ${r.transaction.where === 'pool' ? 'in the pending pool' : `in block ${r.transaction.block}`}` : '';
+  const how = r.transaction ? `, found by its hash, ${r.transaction.where === 'pool' ? 'still in the pending pool' : 'already in a block'}` : '';
   const where = `${network}${how}, block ${m.blockchainLength}, slot ${m.globalSlotSinceGenesis}, ${m.durationMs} ms.`;
   // A transaction that is already in a block is replayed against today's state. Say so next to the answer, not only in the panel.
   const replay = r.transaction?.where === 'block' && r.limitations[0] ? <p className="flex max-w-[680px] gap-2 text-pretty font-semibold text-unsure"><Icon name="warning" className="mt-[3px] size-[18px]" />{r.limitations[0]}</p> : null;
