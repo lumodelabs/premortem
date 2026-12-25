@@ -31,7 +31,18 @@ Date: 2026-12-18. Method: deploy a small zkApp to devnet, build each transaction
 - **The fee rule was fitted to one observation.** `fee-below-minimum` first came out wrong (predicted success), and the check was added because of it, so that row agreeing now says little. The two threshold rows (999,999 refused, 1,000,000 accepted) were measured after the constant was chosen (0.001 MINA, the protocol minimum) and are the real test of it. Only devnet was measured.
 - **Chain code names.** The chain spells indexed codes `Account_app_state_<N>_precondition_unsatisfied`; premortem uses one code plus the field index (`canonicalCode`). `failedOnChain` keeps the chain's own spelling.
 
-## What the run found (all fixed, with tests)
+## Round 2: end-to-end on a richer zkApp (2026-12-24)
+
+A second zkApp, `Vault` (`spikes/vault.ts`), was deployed to devnet: actions and events, balance and time-window preconditions, deposits only through a method (receive permission is proof), `setPermissions` impossible. 21 cases (`spikes/s7-devnet-e2e.ts`, rows in `spikes/devnet-e2e-results.json`), each simulated, then sent, then compared with what the chain did.
+
+- **Verdict: 20 of 21 agree. Failure codes: 10 of 10 agree** (cases where both sides had codes).
+- **8 distinct ledger codes** were compared: `Update_not_permitted_balance`, `Account_balance_precondition_unsatisfied`, `Overflow`, `Account_app_state_precondition_unsatisfied`, `Account_action_state_precondition_unsatisfied`, `Protocol_state_precondition_unsatisfied`, `Valid_while_precondition_unsatisfied`, `Account_is_new_precondition_unsatisfied`. With round 1 that is 10 distinct ledger codes checked against the chain (of 46 known).
+- Also agreed: a failure in the middle of a multi-update transaction (the others come back as `Cancelled`), a successful 4-update transaction, a delegate change, two concurrent bumps (the second fails on state).
+- **The one miss: `wrong-verification-key`.** A MirrorTarget proof sent to the Vault address: premortem says success, the node's pool refuses it (`Invalid_proof`). Proofs are not verified, only assumed valid (the result says so). Nothing in `tx.toJSON()` lets premortem tell. A real fix would have to verify proofs against the account's verification key; not done, not spiked.
+- **One row agrees only by verdict.** `fee-payer-valid-until-expired`: premortem says `Protocol_state_precondition_unsatisfied`, the pool refuses it earlier with `Expired`. Same outcome (never included), different reason. Pool rules other than the nonce and the minimum fee are still not modelled.
+- Not covered: custom tokens, large state, real concurrency, mainnet. Same unofficial node as round 1. Cases ran one after the other. Small sample, one zkApp, one network.
+
+## What round 1 found (all fixed, with tests)
 
 1. `simulate()` left o1js' global active network on its scratch `LocalBlockchain`, so a caller that simulated and then called `tx.send()` in the same process sent to the scratch chain. It now restores the previous instance (also when the run throws). CLI, web and MCP never send, so they were not affected.
 2. premortem sometimes read `account: null` for an account that exists. **Cause found on 2026-12-20:** o1js keeps one process-wide list of fallback nodes (set by `Mina.Network({ mina: [a, b] })`) and races it against every request, taking the first answer, so the caller's unsynced second node could answer for premortem. The harness configured exactly that. `GraphqlSource` now empties that list while its own requests run (`source-fallbacks.test.ts` reproduces the race offline). It also asks up to 3 times before reporting "not found"; that alone did not help against the race. The `#attempt1` rows in the results file are consistent with this cause, but were not re-run to prove it, and stay **not counted**. Still possible: if the first node errors and a fallback that is behind answers "not found", premortem believes it.
