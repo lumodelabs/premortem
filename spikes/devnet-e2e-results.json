@@ -1,0 +1,371 @@
+{
+  "deposit-ok": {
+    "name": "deposit-ok",
+    "what": "deposit() moves 4 MINA into the vault with a proof (receive: proof)",
+    "hash": "5JuJK5nNCC65ar53TH8cBptCbPMkmLp3odoJKVgYn6eibo3tuQCm",
+    "predicted": {
+      "status": "success",
+      "codes": [],
+      "ms": 668
+    },
+    "actual": {
+      "kind": "success"
+    },
+    "verdictAgree": true,
+    "codesAgree": null
+  },
+  "plain-payment-to-vault": {
+    "name": "plain-payment-to-vault",
+    "what": "a plain payment to a contract whose receive permission is proof",
+    "hash": "5Ju4SvPcakEXxEPZJHoBXQywxDtfdXawRLxmopadg96kYZG4rw9K",
+    "predicted": {
+      "status": "failed",
+      "codes": [
+        "Update_not_permitted_balance"
+      ],
+      "ms": 615
+    },
+    "actual": {
+      "kind": "failed",
+      "codes": [
+        "Update_not_permitted_balance"
+      ]
+    },
+    "verdictAgree": true,
+    "codesAgree": true
+  },
+  "withdraw-ok": {
+    "name": "withdraw-ok",
+    "what": "withdraw() 1 MINA, the vault holds more",
+    "hash": "5Jv3WK9Dvm2JWogVcdChVhBtYK3XwzzodKkJ9qSJbJsKns3idhwQ",
+    "predicted": {
+      "status": "success",
+      "codes": [],
+      "ms": 590
+    },
+    "actual": {
+      "kind": "success"
+    },
+    "verdictAgree": true,
+    "codesAgree": null
+  },
+  "withdraw-too-much": {
+    "name": "withdraw-too-much",
+    "what": "withdraw() 500 MINA: balance precondition on the zkApp account fails",
+    "hash": "5JuWVsHAVZNALCLJDX8CJHyYpPrE6hmDB8CpcbCzjdDs1cECJScW",
+    "predicted": {
+      "status": "failed",
+      "codes": [
+        "Account_balance_precondition_unsatisfied",
+        "Overflow"
+      ],
+      "ms": 573
+    },
+    "actual": {
+      "kind": "failed",
+      "codes": [
+        "Account_balance_precondition_unsatisfied",
+        "Overflow"
+      ]
+    },
+    "verdictAgree": true,
+    "codesAgree": true
+  },
+  "bump-ok": {
+    "name": "bump-ok",
+    "what": "bump(): counter + 1, one event, one action",
+    "hash": "5JtsgS3CtncYui3LU5zjkojiA4SWebpqJtL2PafA3gfahpaWLWge",
+    "predicted": {
+      "status": "success",
+      "codes": [],
+      "ms": 569
+    },
+    "actual": {
+      "kind": "success"
+    },
+    "verdictAgree": true,
+    "codesAgree": null
+  },
+  "bump-mover": {
+    "name": "bump-mover",
+    "what": "setup: the first of two concurrent bump() calls lands",
+    "hash": "5JvJnGFD5aafjwfp28mkWwoYkHszc5xm5ZC2btyZfKteSVdsfvMb",
+    "predicted": {
+      "status": "success",
+      "codes": [],
+      "ms": 590
+    },
+    "actual": {
+      "kind": "success"
+    },
+    "verdictAgree": true,
+    "codesAgree": null
+  },
+  "bump-stale-state": {
+    "name": "bump-stale-state",
+    "what": "the second concurrent bump(): its counter precondition is now stale (fee payer nonce is current)",
+    "hash": "5JvRk8kQBs9EbLMNRAz37Vch53GmMMHLbJ7eTxR2AGzp45T9rNFZ",
+    "predicted": {
+      "status": "failed",
+      "codes": [
+        "Account_app_state_precondition_unsatisfied"
+      ],
+      "ms": 557
+    },
+    "actual": {
+      "kind": "failed",
+      "codes": [
+        "Account_app_state_precondition_unsatisfied"
+      ]
+    },
+    "verdictAgree": true,
+    "codesAgree": true
+  },
+  "action-state-random": {
+    "name": "action-state-random",
+    "what": "bumpAt() with an action state the account never had",
+    "hash": "5JtnZrm7h6zUb5HvYhTrGf4j7EZ59hve7Kj7uMUckmbLzPbEESAa",
+    "predicted": {
+      "status": "failed",
+      "codes": [
+        "Account_action_state_precondition_unsatisfied"
+      ],
+      "ms": 584
+    },
+    "actual": {
+      "kind": "failed",
+      "codes": [
+        "Account_action_state_precondition_unsatisfied"
+      ]
+    },
+    "verdictAgree": true,
+    "codesAgree": true
+  },
+  "action-state-current": {
+    "name": "action-state-current",
+    "what": "bumpAt() with the account's current action state",
+    "hash": "5Jv2ctRNzmFq89TdVMfxg1bMZHeqhJ55Dtj3BPSR2mcfjiXsRXhh",
+    "predicted": {
+      "status": "success",
+      "codes": [],
+      "ms": 595
+    },
+    "actual": {
+      "kind": "success"
+    },
+    "verdictAgree": true,
+    "codesAgree": null
+  },
+  "window-ok": {
+    "name": "window-ok",
+    "what": "inWindow(): slot 981394 is inside the window",
+    "hash": "5Jtp2LvQE2Mgdsgdds673z8JkdBRt2o9JP9sjwQYPoPJfPHdeZyH",
+    "predicted": {
+      "status": "success",
+      "codes": [],
+      "ms": 586
+    },
+    "actual": {
+      "kind": "success"
+    },
+    "verdictAgree": true,
+    "codesAgree": null
+  },
+  "window-expired": {
+    "name": "window-expired",
+    "what": "inWindow(): the window ended 1000 slots ago (now 981395)",
+    "hash": "5JuVm8xYGGGq77U5xpfJmAHiAk6AkhpujWwkREZrog64xYSMepTa",
+    "predicted": {
+      "status": "failed",
+      "codes": [
+        "Protocol_state_precondition_unsatisfied"
+      ],
+      "ms": 583
+    },
+    "actual": {
+      "kind": "failed",
+      "codes": [
+        "Protocol_state_precondition_unsatisfied"
+      ]
+    },
+    "verdictAgree": true,
+    "codesAgree": true
+  },
+  "window-future": {
+    "name": "window-future",
+    "what": "inWindow(): the window starts 5000 slots from now (now 981396)",
+    "hash": "5JuVQsFGdz9qmh4rFh64URRWNcsqWQvddAdeA3KkcB2NguYJ8JnK",
+    "predicted": {
+      "status": "failed",
+      "codes": [
+        "Protocol_state_precondition_unsatisfied"
+      ],
+      "ms": 587
+    },
+    "actual": {
+      "kind": "failed",
+      "codes": [
+        "Protocol_state_precondition_unsatisfied"
+      ]
+    },
+    "verdictAgree": true,
+    "codesAgree": true
+  },
+  "valid-while-ok": {
+    "name": "valid-while-ok",
+    "what": "validWhile window around slot 981398",
+    "hash": "5Jv6eNLvYrAFPkYxEexAhYbcKLu3f3HihmxrQxNMteSZ4m78ArHi",
+    "predicted": {
+      "status": "success",
+      "codes": [],
+      "ms": 571
+    },
+    "actual": {
+      "kind": "success"
+    },
+    "verdictAgree": true,
+    "codesAgree": null
+  },
+  "valid-while-expired": {
+    "name": "valid-while-expired",
+    "what": "validWhile window that ended 1000 slots ago (now 981399)",
+    "hash": "5JuuJG9n42x7vqApZf1d78VGirbWyFwsT51c3vxTkXup7bFoyhds",
+    "predicted": {
+      "status": "failed",
+      "codes": [
+        "Valid_while_precondition_unsatisfied"
+      ],
+      "ms": 596
+    },
+    "actual": {
+      "kind": "failed",
+      "codes": [
+        "Valid_while_precondition_unsatisfied"
+      ]
+    },
+    "verdictAgree": true,
+    "codesAgree": true
+  },
+  "fee-payer-valid-until-expired": {
+    "name": "fee-payer-valid-until-expired",
+    "what": "fee payer validUntil = slot 1, long past",
+    "predicted": {
+      "status": "failed",
+      "codes": [
+        "Protocol_state_precondition_unsatisfied"
+      ],
+      "ms": 1689
+    },
+    "actual": {
+      "kind": "rejected",
+      "message": "Transaction failed with errors: - {\"statusCode\":200,\"statusText\":\"Couldn't send zkApp command: [\\\"Expired\\\"]\"}"
+    },
+    "verdictAgree": true,
+    "codesAgree": null
+  },
+  "wrong-verification-key": {
+    "name": "wrong-verification-key",
+    "what": "a MirrorTarget proof sent to the Vault address: verification key hash differs",
+    "predicted": {
+      "status": "success",
+      "codes": [],
+      "ms": 566
+    },
+    "actual": {
+      "kind": "rejected",
+      "message": "Transaction failed with errors: - {\"statusCode\":200,\"statusText\":\"Couldn't send zkApp command: (invalid (Invalid_proof (Pickles.verify dlog_check)))\"}"
+    },
+    "verdictAgree": false,
+    "codesAgree": null
+  },
+  "is-new-wrong": {
+    "name": "is-new-wrong",
+    "what": "isNew precondition on an account that already exists",
+    "hash": "5JuCfqY1VgE9N6dVPWihRhLe32JX5eMoRKjTWnqygVytDiVtsTUm",
+    "predicted": {
+      "status": "failed",
+      "codes": [
+        "Account_is_new_precondition_unsatisfied"
+      ],
+      "ms": 414
+    },
+    "actual": {
+      "kind": "failed",
+      "codes": [
+        "Account_is_new_precondition_unsatisfied"
+      ]
+    },
+    "verdictAgree": true,
+    "codesAgree": true
+  },
+  "balance-precondition-wrong": {
+    "name": "balance-precondition-wrong",
+    "what": "balance precondition: at least 1,000,000 MINA",
+    "hash": "5JuNuq59pupkM8g8tEaQ6ePN1vXV7LfL9UPB4cDJJ1fF35MhHmPo",
+    "predicted": {
+      "status": "failed",
+      "codes": [
+        "Account_balance_precondition_unsatisfied"
+      ],
+      "ms": 424
+    },
+    "actual": {
+      "kind": "failed",
+      "codes": [
+        "Account_balance_precondition_unsatisfied"
+      ]
+    },
+    "verdictAgree": true,
+    "codesAgree": true
+  },
+  "delegate-ok": {
+    "name": "delegate-ok",
+    "what": "change the delegate by signature (default permission)",
+    "hash": "5Ju8fZKqgxC7vZF3WJ8GtQck9Du7CSTN8TNvqbNrzm4NADrHEMds",
+    "predicted": {
+      "status": "success",
+      "codes": [],
+      "ms": 399
+    },
+    "actual": {
+      "kind": "success"
+    },
+    "verdictAgree": true,
+    "codesAgree": null
+  },
+  "multi-au-ok": {
+    "name": "multi-au-ok",
+    "what": "three payments to new accounts (creation fees paid) and a bump(): 8+ account updates",
+    "hash": "5JuRahzef2fsTC46n7ejvSVg5w2ZNvPKdvzMXmRHLQkRTrRqRyxN",
+    "predicted": {
+      "status": "success",
+      "codes": [],
+      "ms": 2039
+    },
+    "actual": {
+      "kind": "success"
+    },
+    "verdictAgree": true,
+    "codesAgree": null
+  },
+  "multi-au-fails-in-the-middle": {
+    "name": "multi-au-fails-in-the-middle",
+    "what": "a good payment, then a plain payment to the vault (refused), then bump()",
+    "hash": "5JuSqmWqzsqp5HXGaWXNRjWiYRGz1wjbwEAdkFbLdrHjByydmBwz",
+    "predicted": {
+      "status": "failed",
+      "codes": [
+        "Update_not_permitted_balance"
+      ],
+      "ms": 1992
+    },
+    "actual": {
+      "kind": "failed",
+      "codes": [
+        "Update_not_permitted_balance"
+      ]
+    },
+    "verdictAgree": true,
+    "codesAgree": true
+  }
+}
