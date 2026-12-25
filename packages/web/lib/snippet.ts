@@ -1,12 +1,6 @@
 import type { Failure } from '@premortem/core';
 import { formatJson } from './json';
-
-export interface Snippet {
-  /** e.g. `tx.json · accountUpdates[1]` */
-  where: string;
-  line: number;
-  rows: { no: number; text: string; bad: boolean; hl?: [number, number] }[];
-}
+import type { Snippet } from './types';
 
 const ACC = 'body.preconditions.account';
 
@@ -40,18 +34,13 @@ export function snippetFor(f: Failure, tx: unknown): Snippet | null {
   } else {
     return null;
   }
-  const { lines, spans } = formatJson(tx);
+  const { lines: all, spans } = formatJson(tx);
   const s = spans.get(base);
   if (!s) return null;
   const from = Math.max(0, s.line - 2);
-  const to = Math.min(lines.length - 1, s.line + 2);
-  // underline the value itself, unless it is the opening bracket of a whole object
-  const text = lines[s.line]!.slice(s.start, s.end);
-  const primitive = text !== '{' && text !== '[';
-  const rows = [];
-  for (let i = from; i <= to; i++) {
-    rows.push({ no: i + 1, text: lines[i]!, bad: i === s.line, hl: i === s.line && primitive ? ([s.start, s.end] as [number, number]) : undefined });
-  }
-  const where = base.startsWith('feePayer') ? 'tx.json · feePayer' : `tx.json · ${base.split('.')[0]}`;
-  return { where, line: s.line + 1, rows };
+  const to = Math.min(all.length - 1, s.line + 2);
+  const lines = [];
+  for (let i = from; i <= to; i++) lines.push({ n: i + 1, text: all[i]!, ...(i === s.line ? { hit: true } : {}) });
+  const where = base.startsWith('feePayer') ? 'feePayer' : base.split('.')[0]!;
+  return { path: where, lines };
 }

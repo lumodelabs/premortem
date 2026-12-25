@@ -7,3 +7,5 @@ spikes/.keys/
 *.log
 next-env.d.ts
 *.tsbuildinfo
+
+design/

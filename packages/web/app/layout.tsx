@@ -1,22 +1,19 @@
-import type { Metadata } from 'next';
-import { Inter, JetBrains_Mono, Sora } from 'next/font/google';
+import '@fontsource-variable/geist';
+import '@fontsource-variable/geist-mono';
 import './globals.css';
-
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
-const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mono', display: 'swap' });
-const sora = Sora({ subsets: ['latin'], variable: '--font-sora', display: 'swap' });
+import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: 'premortem: simulate a Mina transaction before you send it',
   description: 'Simulate a Mina zkApp transaction against real chain state before you send it, and find out why it would fail.',
 };
 
-// set the theme before first paint so there is no flash
-const themeScript = `try{var t=localStorage.getItem('pm-theme');if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='light'}`;
+// Set the saved theme before first paint, so dark mode does not flash. Light is the default.
+const themeScript = `try{var t=localStorage.getItem('premortem-theme');document.documentElement.dataset.theme=t==='dark'?'dark':'light'}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} ${mono.variable} ${sora.variable}`} suppressHydrationWarning>
+    <html lang="en" data-theme="light" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>

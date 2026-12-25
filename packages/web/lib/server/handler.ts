@@ -1,6 +1,6 @@
 import { PremortemError, looksLikeHash, resolveEndpoints, simulate as coreSimulate, simulateByHash as coreSimulateByHash } from '@premortem/core';
 import type { SimulateOptions, SimulationResult, StateSource } from '@premortem/core';
-import type { Network } from '../format';
+import type { Network } from '../network';
 import { checkCustomEndpoint, PolicyEnv } from './policy';
 
 export const LIMITS = {
