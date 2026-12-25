@@ -13,11 +13,13 @@ export const networks = JSON.parse(
 
 export const keysPath = join(here, '.keys', 'devnet.json');
 
-export function useNetwork(name: NetName) {
+/** `firstOnly`: o1js races every configured node and takes the first answer, so a node that is behind can answer
+ *  "no such account" for one that exists. Spikes that send real transactions use only the first (healthy) endpoint. */
+export function useNetwork(name: NetName, firstOnly = false) {
   const cfg = networks[name];
   const net = Mina.Network({
     networkId: cfg.networkId as any,
-    mina: cfg.graphql,
+    mina: firstOnly ? cfg.graphql[0]! : cfg.graphql,
     archive: cfg.archive.length ? cfg.archive : cfg.graphql,
   });
   Mina.setActiveInstance(net);
