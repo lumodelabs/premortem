@@ -28,7 +28,7 @@ jobs:
       - name: Simulate against devnet
         run: |
           set +e
-          npx --yes @lumode/premortem@0.1.0 check tx.json --network devnet --no-color | tee premortem.txt
+          npx --yes @lumode/premortem@0.1.1 check tx.json --network devnet --no-color | tee premortem.txt
           code=${PIPESTATUS[0]}
           {
             echo '### premortem'
@@ -41,7 +41,7 @@ jobs:
       # Optional: keep the machine-readable result as a build artifact.
       - name: Machine-readable result
         if: always()
-        run: npx --yes @lumode/premortem@0.1.0 check tx.json --network devnet --json > premortem.json || true
+        run: npx --yes @lumode/premortem@0.1.1 check tx.json --network devnet --json > premortem.json || true
 
       - uses: actions/upload-artifact@v4
         if: always()
