@@ -96,7 +96,7 @@ Packages:
 | Package | What |
 |---|---|
 | [`@lumode/premortem-core`](packages/core) | `simulate()` and the whole pipeline |
-| [`premortem`](packages/cli) | the `premortem` command |
+| [`@lumode/premortem`](packages/cli) | the `premortem` command |
 | [`@premortem/web`](packages/web) | the web app (Next.js; o1js runs on the server only) |
 | [`@lumode/premortem-mcp`](packages/mcp) | the MCP server |
 
@@ -122,11 +122,15 @@ premortem says this in every result, and so does this page.
 premortem is black, white and one red. **Red means "it dies here" and nothing else.** The mark is a pulse that goes flat: a heartbeat line, and the red stroke where it stops.
 
 <p>
-  <img src="packages/web/public/logo/premortem-wordmark.svg" alt="premortem wordmark" height="34">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="packages/web/public/logo/premortem-wordmark-dark.svg">
+    <img src="packages/web/public/logo/premortem-wordmark.svg" alt="premortem wordmark" height="34">
+  </picture>
   &nbsp;&nbsp;&nbsp;
-  <img src="packages/web/public/logo/premortem-symbol.svg" alt="premortem symbol" width="48">
-  &nbsp;
-  <img src="packages/web/public/logo/premortem-symbol-bare.svg" alt="premortem pulse without the tile" width="48">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="packages/web/public/logo/premortem-symbol-dark.svg">
+    <img src="packages/web/public/logo/premortem-symbol.svg" alt="premortem symbol" width="48">
+  </picture>
 </p>
 
 | File in `packages/web/public/logo/` | Use |
@@ -134,7 +138,7 @@ premortem is black, white and one red. **Red means "it dies here" and nothing el
 | `premortem-wordmark.svg`, `-dark.svg` | The wordmark on light and on dark backgrounds |
 | `premortem-wordmark-small.svg`, `-small-dark.svg` | The wordmark under 200 px wide |
 | `premortem-symbol.svg`, `-dark.svg` | The square symbol (app icon, avatars) |
-| `premortem-symbol-bare.svg` | The pulse alone, no tile |
+| `premortem-symbol-bare.svg` | The pulse alone, no tile. Dark ink: light backgrounds only |
 
 | Colour | Light | Dark | Means |
 |---|---|---|---|
