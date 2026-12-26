@@ -1,6 +1,6 @@
 {
   "name": "@lumode/premortem-mcp",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "license": "MIT",
   "type": "module",
   "description": "MCP server for premortem: simulate a Mina zkApp transaction before sending it and explain why it would fail.",
