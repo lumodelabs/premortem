@@ -1,3 +1,4 @@
+import { verificationNote } from '@premortem/core';
 import type { SimulationResult } from '@premortem/core';
 
 const ref = (r: number | 'fee-payer') => (r === 'fee-payer' ? 'fee payer' : `AU #${r}`);
@@ -11,7 +12,7 @@ export function formatReport(r: SimulationResult): string {
   const where = r.transaction ? ` · transaction ${r.transaction.hash} ${r.transaction.where === 'pool' ? '(pending in the node pool)' : `(in block ${r.transaction.block})`}` : '';
   if (r.status === 'success') {
     L.push('# SUCCESS: this transaction would be applied on the current chain state.');
-    L.push('Proofs and signatures are NOT verified (see Assumptions).');
+    L.push(`${verificationNote(r.proofs)} (see Assumptions).`);
   } else if (r.status === 'failed') {
     L.push(`# FAILED: this transaction would be rejected (${r.failures.length} problem${r.failures.length === 1 ? '' : 's'}).`);
   } else {

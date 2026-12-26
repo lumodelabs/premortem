@@ -1,4 +1,4 @@
-import { formatMina, shortKey } from '@premortem/core';
+import { formatMina, shortKey, verificationNote } from '@premortem/core';
 import type { AccountDiff, AccountUpdateRef, Failure, SimulationResult } from '@premortem/core';
 import { Palette } from './ansi.js';
 
@@ -87,7 +87,7 @@ export function formatHuman(r: SimulationResult, c: Palette, opts: FormatOptions
 
   if (r.status === 'success') {
     L.push(`${c.green(c.bold('✓ SUCCESS'))}  This transaction would be applied on the current chain state.`);
-    L.push(c.dim('  Proofs and signatures are not verified, see "Assumptions" below.'));
+    L.push(c.dim(`  ${verificationNote(r.proofs)} See "Assumptions" below.`));
   } else if (r.status === 'failed') {
     const n = r.failures.length;
     L.push(`${c.red(c.bold('✗ FAILED'))}  This transaction would be rejected (${n} problem${n === 1 ? '' : 's'}).`);

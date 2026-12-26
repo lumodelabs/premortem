@@ -27,6 +27,8 @@ export function formatNanomina(raw: string): string {
 export function compare(f: Failure, network: string) {
   const { expected, actual } = f.explanation;
   if (expected === undefined && actual === undefined) return null;
+  // Both values are sentences ("a proof for verification key …"), not numbers: the summary says it better.
+  if (f.code === 'Invalid_proof') return null;
   // Every code the core can return that comes with an expected and a found value (47 codes in all; the rest have none).
   const c = f.code;
   const labels: [string, string] =

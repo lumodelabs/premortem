@@ -3,10 +3,11 @@ import { AliasMap } from './alias.js';
 import { applyOnMirror } from './apply.js';
 import { computeDiff } from './diff.js';
 import { explainFailure } from './explain/index.js';
-import { RawFailure } from './failures.js';
+import { PREFLIGHT_CODES, RawFailure } from './failures.js';
 import { buildMirror } from './mirror.js';
 import { findTransaction } from './lookup.js';
 import { parseTransaction } from './parse.js';
+import { checkProofs, proofNetworkIds } from './proofs.js';
 import { resolveTokenOwners } from './tokens.js';
 import { runPreflight } from './preflight.js';
 import { GraphqlSource, resolveEndpoints } from './source.js';
@@ -16,6 +17,7 @@ import {
   DEFAULT_TOKEN_ID,
   Failure,
   PremortemError,
+  ProofCheck,
   SimulationResult,
   StateSource,
 } from './types.js';
@@ -31,6 +33,7 @@ export { GraphqlSource, InMemorySource, loadNetworks, resolveEndpoints } from '.
 export { ALL_CODES, registeredCodes, describeCode, canonicalCode } from './explain/index.js';
 export type { CodeDescription } from './explain/index.js';
 export { formatMina, shortKey } from './util.js';
+export { verificationNote } from './verification.js';
 
 export interface SimulateOptions {
   /** `mainnet`, `devnet`, a GraphQL URL, or explicit endpoints. Ignored when `source` is given. */
@@ -43,11 +46,22 @@ export interface SimulateOptions {
 
 export type SimulationStage = 'fetch' | 'mirror' | 'apply';
 
-const ASSUMPTIONS = [
-  'Proofs are not verified; they are assumed valid.',
-  'Signatures are not verified; the transaction is re-signed with throwaway keys (every real key is replaced by one).',
-  'Nonce, actionState, provedState and receiptChainHash preconditions were checked by premortem itself (pre-flight), not by the ledger.',
-];
+function assumptionsFor(proofs: ProofCheck[]): string[] {
+  const out: string[] = [];
+  if (proofs.length > 0) {
+    const checked = proofs.filter((p) => p.result === 'valid' || p.result === 'invalid').length;
+    out.push(
+      checked === proofs.length
+        ? 'Proofs were verified against the verification keys the accounts have on chain, on the transaction as you sent it. The ledger copy does not check them again.'
+        : `${proofs.length - checked} of ${proofs.length} proof(s) could not be checked and are assumed valid; the others were verified against the verification keys on chain.`,
+    );
+  }
+  out.push(
+    'Signatures are not verified; the transaction is re-signed with throwaway keys (every real key is replaced by one).',
+    'Nonce, actionState, provedState and receiptChainHash preconditions were checked by premortem itself (pre-flight), not by the ledger.',
+  );
+  return out;
+}
 
 // o1js has one global "active instance", so simulations must not overlap.
 let queue: Promise<unknown> = Promise.resolve();
@@ -108,9 +122,13 @@ async function simulateNow(input: string | object, opts: SimulateOptions): Promi
   const accounts = new Map<string, ChainAccount>();
   for (const [a, acct] of fetched) if (acct) accounts.set(`${a.publicKey}:${a.tokenId}`, acct);
 
+  // The proofs are checked on the transaction as sent, before any key is replaced.
+  const proofs = await checkProofs(parsed.json, accounts, proofNetworkIds(opts.source ? undefined : opts.network));
+
   const base = {
+    proofs,
     feePayer: { publicKey: parsed.json.feePayer.body.publicKey, fee: parsed.json.feePayer.body.fee, nonce: parsed.json.feePayer.body.nonce },
-    assumptions: ASSUMPTIONS,
+    assumptions: assumptionsFor(proofs),
     meta: {
       source: source.describe(),
       blockchainLength: (networkState.blockchainLength as any).toString(),
@@ -156,6 +174,13 @@ async function simulateNow(input: string | object, opts: SimulateOptions): Promi
 
   // F4
   const pf = runPreflight(parsed.json, accounts);
+  for (const p of proofs) {
+    if (p.result === 'invalid' || p.result === 'missing') {
+      pf.failures.push({ accountUpdate: p.accountUpdate, code: PREFLIGHT_CODES.INVALID_PROOF, detail: p.result, origin: 'preflight' });
+    } else if (p.result === 'no-verification-key') {
+      pf.limitations.push(`AU #${p.accountUpdate}: its proof was not checked, the account has no verification key on this network yet.`);
+    }
+  }
   const explainCtx = (raw: RawFailure) => ({
     tx: parsed.json,
     au: typeof raw.accountUpdate === 'number' ? parsed.json.accountUpdates[raw.accountUpdate] : undefined,

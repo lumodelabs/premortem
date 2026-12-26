@@ -13,6 +13,7 @@ const views = {
   failed: { kind: 'result', result: fx.failed, details: fx.failedDetails, snippets: fx.failedSnippets },
   'failed-multi': { kind: 'result', result: fx.failedMulti, details: fx.failedMultiDetails, snippets: { 1: fx.failedSnippets[0]! } },
   'failed-permission': { kind: 'result', result: fx.failedPermission, details: fx.failedPermissionDetails },
+  'failed-proof': { kind: 'result', result: fx.failedProof, details: fx.failedProofDetails },
   'failed-long': { kind: 'result', result: fx.failedLong, details: fx.failedLongDetails },
   success: { kind: 'result', result: fx.success, details: fx.successDetails },
   'no-verdict': { kind: 'result', result: fx.unsupported, details: fx.unsupportedDetails },

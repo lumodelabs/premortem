@@ -1,4 +1,5 @@
 'use client';
+import { verificationNote } from '../lib/verification';
 import { type CSSProperties, type ReactNode, useEffect, useState } from 'react';
 import type { AccountUpdateRef, SimulationResult, Snippet, TxDetails } from '../lib/types';
 import { formatNanomina, goToStep, isMina, plural, refLabel, tokenLabel } from '../lib/format';
@@ -173,13 +174,13 @@ function ResultScreen({ result: r, details = {}, snippets = {}, network, actions
     failureFor={(ref, all) => { const i = failureAt(ref); const f = r.failures[i]; return !f ? all : <FailureCard failure={f} network={network} snippet={snippets[i]} details={all} />; }} />;
 
   return (<>
-    {r.status === 'failed' && <VerdictBanner title={first && n === 1 ? `Dies at ${first.accountUpdate === 'fee-payer' ? 'the fee payer' : refLabel(first.accountUpdate).toLowerCase()}` : `Dies in ${n} places`} meta={`${where} Proofs and signatures are not verified.`} actions={actions}>
+    {r.status === 'failed' && <VerdictBanner title={first && n === 1 ? `Dies at ${first.accountUpdate === 'fee-payer' ? 'the fee payer' : refLabel(first.accountUpdate).toLowerCase()}` : `Dies in ${n} places`} meta={`${where} ${verificationNote(r.proofs)}`} actions={actions}>
       {replay}
       {n > 1 && <ul className="flex flex-wrap gap-x-5 gap-y-1.5 pb-1">{r.failures.map((f, i) => <li key={i}><button type="button" data-go={f.accountUpdate} className={inline} onClick={() => goToStep(f.accountUpdate)}>{f.title}</button></li>)}</ul>}
     </VerdictBanner>}
     {r.status === 'success' && (
       <VerdictBanner title="It would survive" meta={where} actions={actions}>
-        <p className="flex gap-2 font-semibold text-unsure"><Icon name="warning" className="mt-[3px] size-[18px]" />Proofs and signatures are not verified.</p>
+        <p className="flex gap-2 font-semibold text-unsure"><Icon name="warning" className="mt-[3px] size-[18px]" />{verificationNote(r.proofs)}</p>
         {replay}
       </VerdictBanner>
     )}

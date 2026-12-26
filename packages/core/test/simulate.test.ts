@@ -47,7 +47,7 @@ describe('simulate: success path', () => {
     expect(kinds).toContain('alias-keys');
     expect(kinds).toContain('fee-payer-nonce');
     expect(kinds).toContain('network-state');
-    expect(r.assumptions.join(' ')).toMatch(/Proofs are not verified/);
+    expect(r.assumptions.join(' ')).toMatch(/Proofs were verified against/);
     expect(r.assumptions.join(' ')).toMatch(/Signatures are not verified/);
   });
 
@@ -367,5 +367,42 @@ describe('simulate: pool minimum fee', () => {
   it('is reported even when the fee payer does not exist on the network', async () => {
     const r = await simulate(await withFee('0'), { source: w.snapshot({ without: [w.P] }) });
     expect(r.failures.map((f) => f.code)).toEqual(expect.arrayContaining(['Fee_below_pool_minimum', 'Fee_payer_not_found']));
+  });
+});
+
+describe('simulate: proofs', () => {
+  it('checks the proof of a proved update against the key on chain, and says so', async () => {
+    const r = await simulate(await buildUpdate(w, 99), { source: w.snapshot() });
+    expect(r.status).toBe('success');
+    expect(r.proofs).toEqual([{ accountUpdate: 0, publicKey: w.Z.toBase58(), result: 'valid', networkId: 'testnet' }]);
+    expect(r.assumptions.join(' ')).toMatch(/Proofs were verified/);
+    expect(r.assumptions.join(' ')).not.toMatch(/Proofs are not verified/);
+  });
+
+  it('fails a transaction that was changed after it was proved, with a pre-flight finding', async () => {
+    const tx = await buildUpdate(w, 99);
+    tx.accountUpdates.find((a: any) => a.body.authorizationKind.isProved).body.update.appState[0] = '100';
+    const r = await simulate(tx, { source: w.snapshot() });
+    expect(r.status).toBe('failed');
+    expect(codes(r)).toEqual(['Invalid_proof']);
+    const f = r.failures[0]!;
+    expect(f.origin).toBe('preflight');
+    expect(f.accountUpdate).toBe(0);
+    expect(f.explanation.summary).toMatch(/does not verify/);
+    expect(r.proofs[0]?.result).toBe('invalid');
+  });
+
+  it('fails a proved update that carries no proof', async () => {
+    const tx = await buildUpdate(w, 99);
+    tx.accountUpdates.find((a: any) => a.body.authorizationKind.isProved).authorization.proof = null;
+    const r = await simulate(tx, { source: w.snapshot() });
+    expect(codes(r)).toContain('Invalid_proof');
+    expect(r.failures.find((f) => f.code === 'Invalid_proof')?.explanation.summary).toMatch(/carries none/);
+  });
+
+  it('a transaction without proofs has none to report and does not talk about them', async () => {
+    const r = await simulate(await buildPayment(w), { source: w.snapshot() });
+    expect(r.proofs).toEqual([]);
+    expect(r.assumptions.join(' ')).not.toMatch(/[Pp]roofs/);
   });
 });

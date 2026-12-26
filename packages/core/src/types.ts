@@ -101,6 +101,24 @@ export interface AccountUpdateReport {
   status: 'ok' | 'failed' | 'cancelled' | 'not-run';
 }
 
+/**
+ * What checking one proof gave.
+ *  valid                 it verifies against the verification key the account has on chain
+ *  invalid               it does not (wrong key, made for another account update, or damaged)
+ *  no-verification-key   the account has no verification key on chain yet, so there was nothing to check against
+ *  missing               the account update says it is proved but carries no proof
+ */
+export type ProofResult = 'valid' | 'invalid' | 'no-verification-key' | 'missing';
+
+export interface ProofCheck {
+  /** Index into the transaction's account updates. */
+  accountUpdate: number;
+  publicKey: string;
+  result: ProofResult;
+  /** The network id the proof was checked under (a proof commits to it). */
+  networkId: string;
+}
+
 export interface SimulationResult {
   status: SimulationStatus;
   /** Root causes first. `Cancelled` account updates are grouped under the failure that caused them. */
@@ -111,6 +129,8 @@ export interface SimulationResult {
   diff: AccountDiff[];
   preflight: PreflightCheck[];
   normalizations: Normalization[];
+  /** One entry per proved account update: was its proof checked, and did it verify. Empty when the transaction has no proofs. */
+  proofs: ProofCheck[];
   /** Things the simulation took for granted, e.g. proofs. Always shown to the user. */
   assumptions: string[];
   /** Reasons the result may be incomplete (set when status is `unsupported`, or things were skipped). */

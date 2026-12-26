@@ -42,7 +42,7 @@ describe('tools', () => {
       expect((t.description ?? '').length).toBeGreaterThan(80);
     }
     const sim = tools.find((t) => t.name === 'simulate_transaction')!;
-    expect(sim.description).toMatch(/NOT verified/);
+    expect(sim.description).toMatch(/signatures are NOT verified/);
     expect(sim.description).toMatch(/not a success/);
   });
 });
@@ -53,7 +53,7 @@ describe('simulate_transaction', () => {
     const r = await call('simulate_transaction', { transaction: '{"feePayer":{}}', network: 'mainnet' });
     expect(r.isError).toBeFalsy();
     expect(textOf(r)).toContain('# SUCCESS');
-    expect(textOf(r)).toContain('NOT verified');
+    expect(textOf(r)).toContain('Signatures are not verified');
     expect(r.structuredContent.status).toBe('success');
     expect(calls).toEqual([{ fn: 'simulate', args: ['{"feePayer":{}}', 'mainnet'] }]);
   });

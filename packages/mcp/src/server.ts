@@ -66,7 +66,7 @@ export function createServer(deps: ServerDeps): McpServer {
         'Simulate a Mina zkApp transaction against the real, current state of mainnet or devnet BEFORE it is sent, and explain why it would fail ' +
         '(which account update, which field, expected vs actual, likely cause, fix). Give either `transaction` (the output of o1js `tx.toJSON()`) or `hash` ' +
         '(a transaction hash; looked up in the node pool and the last ~14 hours of blocks). ' +
-        'Proofs and signatures are NOT verified. The report lists everything that was assumed or changed. ' +
+        'Proofs are checked against the verification key on chain; signatures are NOT verified. The report lists everything that was assumed or changed. ' +
         'A result of "NO VERDICT" is not a success: say so to the user. A transaction that is already included in a block is replayed against today\'s state, so it will fail for reasons that come from having been applied.',
       inputSchema: {
         transaction: z.string().optional().describe('The transaction JSON (output of tx.toJSON()) as a string.'),

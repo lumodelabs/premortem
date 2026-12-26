@@ -3,12 +3,14 @@ import { ALL_CODES } from '@premortem/core';
 import { describeAccountUpdate, txDetails } from '../lib/account-update';
 import { compare, formatNanomina, shortKey, tokenLabel } from '../lib/format';
 import { HASH_PATTERN, looksLikeHash } from '../lib/hash';
+import { verificationNote } from '../lib/verification';
 import { formatJson } from '../lib/json';
 import { networkName, networkReady } from '../lib/network';
 import { snippetFor } from '../lib/snippet';
 import type { Failure } from '../lib/types';
 import { validateTx } from '../components/TxInput';
 import { HASH_PATTERN as CORE_HASH_PATTERN } from '../../core/src/lookup';
+import { verificationNote as coreNote } from '../../core/src/verification';
 
 const K1 = 'B62qkAx7mNpR4vTqW9cLh2sYdE6uJfB3nZ8aGtV5rQwXoMiP1G82U';
 const DEFAULT = 'wSHV2S4qX9jFsLjQo8r1BsMLH2ZRKsZx6EJd1sbozGPieEC4Jf';
@@ -198,5 +200,24 @@ describe('compare() names the two values', () => {
   });
   it('knows every code it labels', () => {
     for (const code of withValues) expect(ALL_CODES).toContain(code);
+  });
+});
+
+describe('what was verified', () => {
+  const p = (result: string) => ({ accountUpdate: 0, publicKey: 'B62q', result, networkId: 'testnet' }) as any;
+  it('says the same words as core, in every case', () => {
+    for (const proofs of [[], [p('valid')], [p('invalid')], [p('valid'), p('no-verification-key')], [p('no-verification-key')]]) {
+      expect(verificationNote(proofs)).toBe(coreNote(proofs));
+    }
+  });
+  it('always says signatures are not verified, and never claims proofs were checked when they were not', () => {
+    expect(verificationNote([])).toBe('Signatures are not verified.');
+    expect(verificationNote([p('valid')])).toBe('Proofs were checked. Signatures are not verified.');
+    expect(verificationNote([p('no-verification-key')])).toMatch(/^1 of 1 proof could not be checked/);
+    expect(verificationNote([p('valid'), p('no-verification-key')])).toMatch(/^1 of 2 proofs could not be checked/);
+  });
+  it('shows no expected/found panel for an invalid proof (both values are sentences)', () => {
+    const f = { code: 'Invalid_proof', title: 'x', accountUpdate: 0, origin: 'preflight', cancelledAccountUpdates: [], explanation: { summary: 's', expected: 'a proof', actual: 'no proof', likelyCause: 'c', fix: 'f' } } as Failure;
+    expect(compare(f, 'Mainnet')).toBeNull();
   });
 });

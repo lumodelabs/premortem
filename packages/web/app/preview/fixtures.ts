@@ -27,8 +27,9 @@ const base = {
     { kind: 'fee-payer-nonce', accountUpdate: 'fee-payer', description: 'Fee payer nonce replaced by the nonce of the mirrored account (the real nonce was compared in pre-flight).', before: '3', after: '0', checkedIn: 'pre-flight' },
     { kind: 'network-state', description: 'Ledger network state set to the latest block of the selected network.', checkedIn: 'not-checked' },
   ],
+  proofs: [{ accountUpdate: 1, publicKey: K.rS, result: 'valid' as const, networkId: 'mainnet' }],
   assumptions: [
-    'Proofs are not verified; they are assumed valid.',
+    'Proofs were verified against the verification keys the accounts have on chain, on the transaction as you sent it. The ledger copy does not check them again.',
     'Signatures are not verified; the transaction is re-signed with throwaway keys (every real key is replaced by one).',
     'Nonce, actionState, provedState and receiptChainHash preconditions were checked by premortem itself (pre-flight), not by the ledger.',
   ],
@@ -115,6 +116,24 @@ export const failedMultiDetails: TxDetails = {
   3: det(2),
   4: det(0, { pre: 'isNew = true' }),
 };
+
+export const failedProof: SimulationResult = {
+  ...base,
+  status: 'failed',
+  proofs: [{ accountUpdate: 1, publicKey: K.rS, result: 'invalid', networkId: 'mainnet' }],
+  failures: [{
+    code: 'Invalid_proof', title: 'The proof does not verify', accountUpdate: 1, account: { publicKey: K.rS, tokenId: MINA }, detail: 'invalid', origin: 'preflight',
+    explanation: {
+      summary: 'The proof of AU #1 (B62qrS…dWjH) does not verify against the verification key this account has on chain. The node refuses it before it reaches a block.',
+      expected: 'a proof for verification key 2918…0441', actual: 'a proof that does not verify',
+      likelyCause: 'The contract was compiled from different code than the one deployed, or the account update was changed after it was proved (by code or by a wallet), or the proof was made for another network.',
+      fix: 'Compile the same contract version that is deployed, prove the transaction again on the right network, and send it exactly as proved.',
+    },
+    cancelledAccountUpdates: [],
+  }],
+  accountUpdates: failedMulti.accountUpdates.slice(0, 2).map((u) => ({ ...u, status: u.index === 1 ? 'failed' as const : 'not-run' as const })),
+};
+export const failedProofDetails: TxDetails = { 0: det(0), 1: failedMultiDetails[1]! };
 
 const denied = failedMulti.failures[2]!;
 export const failedPermission: SimulationResult = {

@@ -405,6 +405,25 @@ def('Fee_below_pool_minimum', 'Fee below the pool minimum', (ctx) => {
     fix: 'Rebuild the transaction with a higher fee. Wallets default to 0.1 MINA.',
   };
 });
+def('Invalid_proof', 'The proof does not verify', (ctx) => {
+  const vk = (ctx.account as any)?.zkapp?.verificationKey?.hash?.toString?.();
+  if (ctx.detail === 'missing') {
+    return {
+      summary: `${labelOf(ctx)} says it is authorized by a proof, but it carries none. The node refuses it.`,
+      expected: 'a proof',
+      actual: 'no proof',
+      likelyCause: 'The transaction was not proved before it was serialized (a missing `await tx.prove()`).',
+      fix: 'Call `await tx.prove()` before `tx.toJSON()`, then send the transaction unchanged.',
+    };
+  }
+  return {
+    summary: `The proof of ${labelOf(ctx)} does not verify against the verification key this account has on chain. The node refuses it before it reaches a block.`,
+    expected: vk ? `a proof for verification key ${shortKey(vk)}` : 'a proof for the key on chain',
+    actual: 'a proof that does not verify',
+    likelyCause: 'The contract was compiled from different code than the one deployed, or the account update was changed after it was proved (by code or by a wallet), or the proof was made for another network.',
+    fix: 'Compile the same contract version that is deployed, prove the transaction again on the right network, and send it exactly as proved.',
+  };
+});
 def('Overflow', 'Arithmetic overflow (usually: not enough balance)', (ctx) => {
   // The ledger reports "balance too low" for zkApp account updates and fees as Overflow.
   const bal = ctx.account ? BigInt((ctx.account as any).balance.toString()) : 0n;

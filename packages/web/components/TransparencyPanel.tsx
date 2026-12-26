@@ -7,6 +7,12 @@ import { Icon } from './Icon';
 import { Pulse } from './Pulse';
 import { btn } from './ui';
 
+const PROOF_STATUS = {
+  valid: { word: 'Verified', text: 'checked against the verification key on chain', tone: 'text-alive', icon: 'check' },
+  invalid: { word: 'Failed', text: 'does not verify against the verification key on chain', tone: 'text-dead', icon: 'cross' },
+  missing: { word: 'No proof', text: 'it says it is proved, but carries no proof', tone: 'text-dead', icon: 'cross' },
+  'no-verification-key': { word: 'Not checked', text: 'the account has no verification key on chain yet', tone: 'text-unsure', icon: 'warning' },
+} as const;
 const item = 'flex flex-col gap-0.5 border-t border-rule py-3';
 const List = ({ title, children }: { title: string; children: ReactNode }) => <div><h3 className="pb-2 label">{title}</h3><ul className="border-b border-rule">{children}</ul></div>;
 
@@ -15,7 +21,10 @@ export function TransparencyPanel({ result, run }: { result: SimulationResult; r
   const [copied, setCopied] = useState(false);
   const json = JSON.stringify(result, null, 2);
   const failed = result.preflight.filter((p) => !p.passed).length;
-  const counts = [plural(result.preflight.length, 'check') + (failed ? `, ${failed} failed` : ' passed'), `${plural(result.normalizations.length, 'change')} on our copy`, plural(result.assumptions.length, 'assumption'), ...(result.limitations.length ? [plural(result.limitations.length, 'limitation')] : [])];
+  const proofsBad = result.proofs.filter((p) => p.result === 'invalid' || p.result === 'missing').length;
+  const proofsOpen = result.proofs.filter((p) => p.result === 'no-verification-key').length;
+  const proofCount = result.proofs.length === 0 ? [] : [plural(result.proofs.length, 'proof') + (proofsBad ? `, ${proofsBad} failed` : proofsOpen ? `, ${proofsOpen} not checked` : ' verified')];
+  const counts = [plural(result.preflight.length, 'check') + (failed ? `, ${failed} failed` : ' passed'), ...proofCount, `${plural(result.normalizations.length, 'change')} on our copy`, plural(result.assumptions.length, 'assumption'), ...(result.limitations.length ? [plural(result.limitations.length, 'limitation')] : [])];
   function download() {
     const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
     Object.assign(document.createElement('a'), { href: url, download: 'premortem-result.json' }).click();
@@ -40,6 +49,19 @@ export function TransparencyPanel({ result, run }: { result: SimulationResult; r
                 </li>
               ))}
             </List>
+            {result.proofs.length > 0 && (
+              <List title="Proofs">
+                {result.proofs.map((p) => {
+                  const s = PROOF_STATUS[p.result];
+                  return (
+                    <li key={p.accountUpdate} className={`${item} flex-row flex-wrap items-center justify-between gap-x-4`}>
+                      <span><code className="code">proof</code> <span className="text-mute">of {refLabel(p.accountUpdate).toLowerCase()}: {s.text}</span></span>
+                      <span className={`flex items-center gap-1.5 label ${s.tone}`}><Icon name={s.icon} />{s.word}</span>
+                    </li>
+                  );
+                })}
+              </List>
+            )}
             <List title="Changed on our copy of the ledger">
               {result.normalizations.map((n, i) => (
                 <li key={i} className={item}>

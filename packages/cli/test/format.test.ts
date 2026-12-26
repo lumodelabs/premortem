@@ -34,7 +34,12 @@ describe('formatHuman', () => {
     const t = formatHuman(fakeResult(), plain, { verbose: false });
     expect(t).toContain('SUCCESS');
     expect(t).toContain('Assumptions');
-    expect(t).toContain('Proofs are not verified');
+    expect(t).toContain('Signatures are not verified');
+  });
+
+  it('says proofs were checked when the result has checked proofs', () => {
+    const t = formatHuman(fakeResult({ proofs: [{ accountUpdate: 0, publicKey: 'B62q', result: 'valid', networkId: 'testnet' }] }), plain, { verbose: false });
+    expect(t).toContain('Proofs were checked. Signatures are not verified.');
   });
 
   it('lists every normalization with how it was checked', () => {

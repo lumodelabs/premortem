@@ -27,7 +27,7 @@ All three are read-only: they never send anything to the network and never chang
 
 - **A failing transaction is a result, not an error.** `isError` is only set when the tool itself could not do its job (bad input, node unreachable, hash not found, internal error). The reason is in the text.
 - **"NO VERDICT" is never a success.** It means premortem cannot judge the transaction (for example a custom token whose owner is not in it). The report says so in its first line.
-- **Proofs and signatures are not verified.** The report always says what was assumed and what was changed on the ledger copy.
+- **Proofs are checked against the verification key on chain; signatures are not verified.** The report always says what was assumed and what was changed on the ledger copy.
 - **A hash that is already in a block is replayed against today's state**, so it fails for reasons that come from having been applied. The report says this too.
 - **Hashes only reach about 14 hours back** (the node pool and the blocks a public node still holds). Older transactions are reported as not found; paste the JSON instead.
 
