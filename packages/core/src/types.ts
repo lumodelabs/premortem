@@ -107,8 +107,10 @@ export interface AccountUpdateReport {
  *  invalid               it does not (wrong key, made for another account update, or damaged)
  *  no-verification-key   the account has no verification key on chain yet, so there was nothing to check against
  *  missing               the account update says it is proved but carries no proof
+ *  stale-key             the transaction is already in a block, so its proofs were accepted there with the key of that
+ *                        time; the key on chain now is another one, so they cannot be checked again
  */
-export type ProofResult = 'valid' | 'invalid' | 'no-verification-key' | 'missing';
+export type ProofResult = 'valid' | 'invalid' | 'no-verification-key' | 'missing' | 'stale-key';
 
 export interface ProofCheck {
   /** Index into the transaction's account updates. */

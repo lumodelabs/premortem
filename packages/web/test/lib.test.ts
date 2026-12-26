@@ -206,7 +206,7 @@ describe('compare() names the two values', () => {
 describe('what was verified', () => {
   const p = (result: string) => ({ accountUpdate: 0, publicKey: 'B62q', result, networkId: 'testnet' }) as any;
   it('says the same words as core, in every case', () => {
-    for (const proofs of [[], [p('valid')], [p('invalid')], [p('valid'), p('no-verification-key')], [p('no-verification-key')]]) {
+    for (const proofs of [[], [p('valid')], [p('invalid')], [p('valid'), p('no-verification-key')], [p('no-verification-key')], [p('stale-key')]]) {
       expect(verificationNote(proofs)).toBe(coreNote(proofs));
     }
   });

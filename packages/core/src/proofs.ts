@@ -24,34 +24,50 @@ export async function checkProofs(
   tx: ZkappCommandJson,
   accounts: Map<string, ChainAccount>,
   networkIds: readonly string[],
+  /** The transaction is already in a block: its proofs were accepted there, so a mismatch now means the key changed. */
+  alreadyAccepted = false,
 ): Promise<ProofCheck[]> {
   const proved = tx.accountUpdates.map((au: any, i: number) => [au, i] as const).filter(([au]) => au.body.authorizationKind.isProved);
   if (proved.length === 0) return [];
+
+  /**
+   * The key an update is checked against: the one on chain, unless an earlier update of this transaction sets a new
+   * one on the same account (a deploy followed by a call). An update's own key change comes after its authorization.
+   */
+  const keyFor = (au: any, index: number): string | undefined => {
+    let data: string | undefined = (accounts.get(`${au.body.publicKey}:${au.body.tokenId}`) as any)?.zkapp?.verificationKey?.data;
+    for (let j = 0; j < index; j++) {
+      const earlier = tx.accountUpdates[j] as any;
+      if (earlier.body.publicKey === au.body.publicKey && earlier.body.tokenId === au.body.tokenId && earlier.body.update?.verificationKey?.data) {
+        data = earlier.body.update.verificationKey.data;
+      }
+    }
+    return data;
+  };
 
   const previous = Mina.activeInstance;
   try {
     const checks: ProofCheck[] = [];
     for (const [au, i] of proved) {
       const publicKey: string = au.body.publicKey;
-      const account = accounts.get(`${publicKey}:${au.body.tokenId}`);
-      const vk = account?.zkapp?.verificationKey;
-      const base = { accountUpdate: i, publicKey };
+      const vkData = keyFor(au, i);
+      const base = { accountUpdate: i, publicKey, networkId: networkIds[0] ?? 'testnet' };
       if (typeof au.authorization.proof !== 'string' || au.authorization.proof === '') {
-        checks.push({ ...base, result: 'missing', networkId: networkIds[0] ?? 'testnet' });
+        checks.push({ ...base, result: 'missing' });
         continue;
       }
-      if (!vk) {
-        checks.push({ ...base, result: 'no-verification-key', networkId: networkIds[0] ?? 'testnet' });
+      if (!vkData) {
+        checks.push({ ...base, result: 'no-verification-key' });
         continue;
       }
       let found: ProofCheck | undefined;
       for (const networkId of networkIds) {
-        if (await verifyOne(tx, i, vk.data, networkId)) {
+        if (await verifyOne(tx, i, vkData, networkId)) {
           found = { ...base, result: 'valid', networkId };
           break;
         }
       }
-      checks.push(found ?? { ...base, result: 'invalid', networkId: networkIds[0] ?? 'testnet' });
+      checks.push(found ?? { ...base, result: alreadyAccepted ? 'stale-key' : 'invalid' });
     }
     return checks;
   } finally {

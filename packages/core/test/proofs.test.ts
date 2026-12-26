@@ -65,4 +65,29 @@ describe('checkProofs', () => {
     await checkProofs(await buildUpdate(w, 99), accounts, TESTNET);
     expect(Mina.activeInstance).toBe(before);
   });
+
+  it('a proof of a transaction a block already holds is "stale-key", not "invalid", when the key changed since', async () => {
+    const tx = await buildUpdate(w, 99);
+    const a = real();
+    const swapped = new Map(accounts).set([...accounts.keys()][0]!, { ...a, zkapp: { ...a.zkapp, verificationKey: otherVk } });
+    expect((await checkProofs(tx, swapped, TESTNET, true))[0]?.result).toBe('stale-key');
+    expect((await checkProofs(tx, accounts, TESTNET, true))[0]?.result).toBe('valid');
+  });
+
+  it('checks a proof against the key an earlier update of the same transaction sets (deploy, then call)', async () => {
+    const tx = await buildUpdate(w, 99);
+    const proved = tx.accountUpdates.find((a: any) => a.body.authorizationKind.isProved);
+    const vk = real().zkapp.verificationKey;
+    const deploy = structuredClone(proved);
+    deploy.authorization = { proof: null, signature: null };
+    deploy.body.authorizationKind = { isSigned: false, isProved: false, verificationKeyHash: deploy.body.authorizationKind.verificationKeyHash };
+    deploy.body.update.appState = deploy.body.update.appState.map(() => null);
+    deploy.body.update.verificationKey = { data: vk.data, hash: vk.hash.toString() };
+    tx.accountUpdates.unshift(deploy);
+    const bare = new Map(accounts).set([...accounts.keys()][0]!, { ...real(), zkapp: { ...real().zkapp, verificationKey: undefined } });
+    expect((await checkProofs(tx, bare, TESTNET))[0]).toMatchObject({ accountUpdate: 1, result: 'valid' });
+    // without that earlier update there is nothing to check against
+    tx.accountUpdates.shift();
+    expect((await checkProofs(tx, bare, TESTNET))[0]?.result).toBe('no-verification-key');
+  });
 });

@@ -42,6 +42,8 @@ export interface SimulateOptions {
   source?: StateSource;
   /** Called when a stage starts: `fetch` (accounts and network state), `mirror`, `apply`. */
   onProgress?: (stage: SimulationStage) => void;
+  /** Set by `simulateByHash` for a transaction a block already holds: its proofs were accepted there. Not for callers. */
+  proofsAlreadyAccepted?: boolean;
 }
 
 export type SimulationStage = 'fetch' | 'mirror' | 'apply';
@@ -49,7 +51,7 @@ export type SimulationStage = 'fetch' | 'mirror' | 'apply';
 function assumptionsFor(proofs: ProofCheck[]): string[] {
   const out: string[] = [];
   if (proofs.length > 0) {
-    const checked = proofs.filter((p) => p.result === 'valid' || p.result === 'invalid').length;
+    const checked = proofs.filter((p) => p.result === 'valid' || p.result === 'invalid' || p.result === 'missing').length;
     out.push(
       checked === proofs.length
         ? 'Proofs were verified against the verification keys the accounts have on chain, on the transaction as you sent it. The ledger copy does not check them again.'
@@ -77,7 +79,7 @@ function serialized<T>(fn: () => Promise<T>): Promise<T> {
  */
 export async function simulateByHash(hash: string, opts: SimulateOptions & { network: NonNullable<SimulateOptions['network']> }): Promise<{ result: SimulationResult; tx: string }> {
   const found = await findTransaction(hash, resolveEndpoints(opts.network));
-  const result = await simulate(found.tx, opts);
+  const result = await simulate(found.tx, { ...opts, proofsAlreadyAccepted: found.where === 'block' });
   result.transaction = { hash: found.hash, where: found.where, block: found.block, failedOnChain: found.failedOnChain };
   if (found.where === 'block') {
     result.limitations.unshift(
@@ -123,7 +125,7 @@ async function simulateNow(input: string | object, opts: SimulateOptions): Promi
   for (const [a, acct] of fetched) if (acct) accounts.set(`${a.publicKey}:${a.tokenId}`, acct);
 
   // The proofs are checked on the transaction as sent, before any key is replaced.
-  const proofs = await checkProofs(parsed.json, accounts, proofNetworkIds(opts.source ? undefined : opts.network));
+  const proofs = await checkProofs(parsed.json, accounts, proofNetworkIds(opts.source ? undefined : opts.network), opts.proofsAlreadyAccepted);
 
   const base = {
     proofs,
@@ -179,6 +181,8 @@ async function simulateNow(input: string | object, opts: SimulateOptions): Promi
       pf.failures.push({ accountUpdate: p.accountUpdate, code: PREFLIGHT_CODES.INVALID_PROOF, detail: p.result, origin: 'preflight' });
     } else if (p.result === 'no-verification-key') {
       pf.limitations.push(`AU #${p.accountUpdate}: its proof was not checked, the account has no verification key on this network yet.`);
+    } else if (p.result === 'stale-key') {
+      pf.limitations.push(`AU #${p.accountUpdate}: its proof was accepted when the transaction was included in a block, but the account's verification key has changed since, so it cannot be checked again.`);
     }
   }
   const explainCtx = (raw: RawFailure) => ({

@@ -11,6 +11,7 @@ const PROOF_STATUS = {
   valid: { word: 'Verified', text: 'checked against the verification key on chain', tone: 'text-alive', icon: 'check' },
   invalid: { word: 'Failed', text: 'does not verify against the verification key on chain', tone: 'text-dead', icon: 'cross' },
   missing: { word: 'No proof', text: 'it says it is proved, but carries no proof', tone: 'text-dead', icon: 'cross' },
+  'stale-key': { word: 'Not checked', text: 'accepted in a block with the key of that time; the key on chain has changed since', tone: 'text-unsure', icon: 'warning' },
   'no-verification-key': { word: 'Not checked', text: 'the account has no verification key on chain yet', tone: 'text-unsure', icon: 'warning' },
 } as const;
 const item = 'flex flex-col gap-0.5 border-t border-rule py-3';
@@ -22,7 +23,7 @@ export function TransparencyPanel({ result, run }: { result: SimulationResult; r
   const json = JSON.stringify(result, null, 2);
   const failed = result.preflight.filter((p) => !p.passed).length;
   const proofsBad = result.proofs.filter((p) => p.result === 'invalid' || p.result === 'missing').length;
-  const proofsOpen = result.proofs.filter((p) => p.result === 'no-verification-key').length;
+  const proofsOpen = result.proofs.filter((p) => p.result === 'no-verification-key' || p.result === 'stale-key').length;
   const proofCount = result.proofs.length === 0 ? [] : [plural(result.proofs.length, 'proof') + (proofsBad ? `, ${proofsBad} failed` : proofsOpen ? `, ${proofsOpen} not checked` : ' verified')];
   const counts = [plural(result.preflight.length, 'check') + (failed ? `, ${failed} failed` : ' passed'), ...proofCount, `${plural(result.normalizations.length, 'change')} on our copy`, plural(result.assumptions.length, 'assumption'), ...(result.limitations.length ? [plural(result.limitations.length, 'limitation')] : [])];
   function download() {
