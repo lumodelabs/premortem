@@ -1,11 +1,6 @@
-import { DEFAULT_TOKEN_ID, formatMina } from './format';
+import type { TxDetails, UpdateDetails } from './types';
 
-export interface DetailGroup {
-  label: string;
-  value: string;
-}
-
-const none = (lines: string[], fallback: string) => (lines.length ? lines.join('\n') : fallback);
+const join = (lines: string[]) => lines.join('\n');
 const rng = (r: { lower: string; upper: string }) => (r.lower === r.upper ? r.lower : `${r.lower} .. ${r.upper}`);
 
 function flattenNetwork(node: unknown, prefix: string, out: string[]) {
@@ -19,8 +14,8 @@ function flattenNetwork(node: unknown, prefix: string, out: string[]) {
   }
 }
 
-/** The five detail groups of the design (what an expanded account update row shows), read from the tx JSON. */
-export function describeAccountUpdate(au: any): DetailGroup[] {
+/** What an opened step shows besides what the result already has, read from the tx JSON. A group that is not set is left out. */
+export function describeAccountUpdate(au: any): UpdateDetails {
   const b = au?.body ?? {};
   const acc = b.preconditions?.account ?? {};
   const accLines: string[] = [];
@@ -39,8 +34,6 @@ export function describeAccountUpdate(au: any): DetailGroup[] {
 
   const up = b.update ?? {};
   const upLines: string[] = [];
-  const bc = b.balanceChange;
-  if (bc && bc.magnitude !== '0') upLines.push(`balance ${bc.sgn === 'Negative' ? '-' : '+'}${formatMina(bc.magnitude)}`);
   (up.appState ?? []).forEach((v: string | null, i: number) => v != null && upLines.push(`appState[${i}] → ${v}`));
   if (up.delegate) upLines.push(`delegate → ${up.delegate}`);
   if (up.verificationKey) upLines.push('verificationKey → replaced');
@@ -53,13 +46,22 @@ export function describeAccountUpdate(au: any): DetailGroup[] {
 
   const events = Array.isArray(b.events) ? b.events.length : 0;
   const actions = Array.isArray(b.actions) ? b.actions.length : 0;
-  return [
-    { label: 'Account preconditions', value: none(accLines, 'none set') },
-    { label: 'Network preconditions', value: none(netLines, 'none set') },
-    { label: 'Updates', value: none(upLines, 'no updates') },
-    { label: 'Permission changes', value: up.permissions ? 'sets new permissions' : 'none' },
-    { label: 'Events / actions', value: `${events} event${events === 1 ? '' : 's'} · ${actions} action${actions === 1 ? '' : 's'}` },
-  ];
+  const set = (label: string, value: string) => (value ? [{ label, value }] : []);
+  return {
+    callDepth: Number(b.callDepth ?? 0) || 0,
+    fields: [
+      ...set('Account preconditions', join(accLines)),
+      ...set('Network preconditions', join(netLines)),
+      ...set('Updates', join(upLines)),
+      ...set('Permission changes', up.permissions ? 'sets new permissions' : ''),
+      ...set('Events and actions', events || actions ? `${events} event${events === 1 ? '' : 's'}, ${actions} action${actions === 1 ? '' : 's'}` : ''),
+    ],
+  };
 }
 
-export const isDefaultToken = (id: string) => id === DEFAULT_TOKEN_ID || id === 'default';
+/** Details for every account update of the submitted transaction, by index. */
+export function txDetails(tx: any): TxDetails {
+  const out: TxDetails = {};
+  (Array.isArray(tx?.accountUpdates) ? tx.accountUpdates : []).forEach((au: unknown, i: number) => { out[i] = describeAccountUpdate(au); });
+  return out;
+}

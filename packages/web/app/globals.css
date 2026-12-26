@@ -1,0 +1,83 @@
+@import "tailwindcss";
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Black, white, and one red. Red means "it dies here" and nothing else. */
+:root, [data-theme="light"] {
+  color-scheme: light;
+  --page: #ffffff; --panel: #f4f4f3; --ink: #111111; --mute: #5c5c5c;
+  --rule: #e3e3e3; --edge: #8b8b8b; --dead: #cf2320; --alive: #1d6b45; --unsure: #855200;
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #111111; --panel: #1e1e1d; --ink: #f5f5f4; --mute: #a6a6a3;
+  --rule: #333332; --edge: #7a7a77; --dead: #ff6459; --alive: #74cf9f; --unsure: #e9c06a;
+}
+
+@theme inline {
+  --color-page: var(--page); --color-panel: var(--panel); --color-ink: var(--ink); --color-mute: var(--mute);
+  --color-rule: var(--rule); --color-edge: var(--edge); --color-dead: var(--dead); --color-alive: var(--alive); --color-unsure: var(--unsure);
+  --font-sans: "Geist Variable", Geist, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "Geist Mono Variable", "Geist Mono", Menlo, Consolas, monospace;
+  --radius-panel: 14px;
+}
+@theme { --breakpoint-wide: 801px; }
+
+/* Type. Headings step down on a phone by themselves. Nothing is smaller than 15px. */
+@utility title-1 { font-size: 38px; line-height: 1.05; font-weight: 600; letter-spacing: -.04em; text-wrap: balance; @variant wide { font-size: 52px; letter-spacing: -.045em; } }
+@utility title-2 { font-size: 26px; line-height: 1.15; font-weight: 600; letter-spacing: -.03em; text-wrap: balance; @variant wide { font-size: 30px; } }
+@utility title-3 { font-size: 19px; line-height: 1.35; font-weight: 600; letter-spacing: -.01em; }
+@utility label { font-size: 16px; line-height: 1.5; font-weight: 600; }
+@utility number { font-size: 44px; line-height: 1.1; font-weight: 600; letter-spacing: -.04em; @variant wide { font-size: 60px; } }
+@utility code { font-family: var(--font-mono); font-size: 15px; line-height: 1.6; }
+
+/* One centred column. The pulse has its own lane on the left. */
+@utility column { width: 100%; max-width: 1040px; margin-inline: auto; padding-inline: 16px; @variant wide { padding-inline: 24px; } }
+@utility lane { --lane: 60px; --beat: 124px; display: grid; grid-template-columns: var(--lane) minmax(0, 1fr); @variant wide { --lane: 200px; } }
+
+@layer base {
+  body { @apply bg-page font-sans text-ink antialiased; font-size: 16px; line-height: 1.5; }
+  button, summary { cursor: pointer; }
+  summary { list-style: none; transition: opacity 120ms ease-out; }
+  summary:active { opacity: .7; }
+  summary::-webkit-details-marker { display: none; }
+  :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+}
+
+/* The pulse. The line sits at 30% of its lane, so it lines up with the beats at any width. */
+@layer components {
+  .pulse { position: relative; }
+  /* Half a pixel over, so a 3px stroke lands on whole pixels. */
+  .pulse svg { position: absolute; top: 0; left: 0; transform: translateX(.5px); width: 100%; height: var(--beat); overflow: visible; }
+  .pulse path { fill: none; stroke: var(--ink); stroke-width: 3px; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+  .pulse .faint { stroke: var(--edge); stroke-dasharray: 0 8; }
+  .pulse .flat { stroke: var(--dead); stroke-width: 5px; stroke-linecap: butt; }
+  .pulse i { position: absolute; bottom: 0; }
+  .pulse .run-solid { left: calc(30% - 1px); width: 3px; background: var(--ink); }
+  .pulse .run-flat { left: calc(30% - 2px); width: 5px; background: var(--dead); }
+  .pulse .run-faint { left: calc(30% - 1px); width: 3px; background: radial-gradient(circle at 1.5px 1.5px, var(--edge) 1.4px, transparent 1.6px) 0 0 / 3px 8px repeat-y; }
+}
+
+/* Motion. The line runs down the page once. Steps start one after the other (--i). */
+@keyframes run { from { clip-path: inset(0 -40px 100% -40px); } to { clip-path: inset(0 -40px 0 -40px); } }
+@keyframes write { from { clip-path: inset(-9px -99px 100% -99px); } to { clip-path: inset(-9px -99px -9px -99px); } }
+@keyframes flash { from { background: var(--panel); } }
+.pulse-run { animation: run 260ms linear calc(var(--i, 0) * 220ms) backwards; }
+/* The step that runs now writes its beat over and over. Without motion it stops halfway. */
+.pulse .writing { clip-path: inset(-9px -99px 54% -99px); animation: write 1.3s cubic-bezier(.4, 0, .4, 1) infinite; }
+.found { animation: flash 1.6s ease-out; }
+@media (prefers-reduced-motion: reduce) { .pulse-run, .pulse .writing, .found { animation: none; } }
+
+/* Opening and closing a drawer: it grows to its height. Browsers without ::details-content get a fade. */
+@keyframes reveal { from { opacity: 0; transform: translateY(-6px); } }
+@supports selector(details::details-content) {
+  details { interpolate-size: allow-keywords; }
+  /* The clip margin keeps the 3px focus ring of what is inside from being cut. */
+  details::details-content { height: 0; opacity: 0; overflow: clip; overflow-clip-margin: 8px; transition: height 260ms cubic-bezier(.3, 0, .2, 1), opacity 200ms ease-out, content-visibility 260ms allow-discrete; }
+  details[open]::details-content { height: auto; opacity: 1; }
+}
+@supports not selector(details::details-content) { details[open] > :not(summary) { animation: reveal 200ms ease-out; } }
+/* No motion asked for: state changes are instant. */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after, ::details-content { transition-duration: .01ms !important; }
+  details[open] > :not(summary) { animation: none; }
+}
