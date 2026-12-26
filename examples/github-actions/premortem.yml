@@ -4,7 +4,7 @@
 # The job fails on 1 AND on 2 on purpose: "I could not tell" must never be a green check.
 #
 # NOTE: premortem is not published to npm yet. Until it is, build it from this repository
-# (the "Build premortem" step) instead of using `npx premortem`.
+# (the "Build premortem" step) instead of using `npx @lumode/premortem`.
 
 name: premortem
 

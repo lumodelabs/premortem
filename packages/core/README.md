@@ -20,6 +20,6 @@ What it checks: every proof against the verification key the account has on chai
 - `network` is `mainnet`, `devnet`, a GraphQL URL, or `{ graphql: [...] }`. The built-in endpoints are in `config/networks.json` in this package; the devnet one comes from Auro's status page, not official Mina docs.
 - Nothing is stored. The transaction lives in memory for the length of the call.
 
-Command line: [`premortem`](https://github.com/lumodelabs/premortem/tree/main/packages/cli). AI assistants: [`@lumode/premortem-mcp`](https://github.com/lumodelabs/premortem/tree/main/packages/mcp). Full documentation: https://github.com/lumodelabs/premortem
+Command line: [`@lumode/premortem`](https://github.com/lumodelabs/premortem/tree/main/packages/cli). AI assistants: [`@lumode/premortem-mcp`](https://github.com/lumodelabs/premortem/tree/main/packages/mcp). Full documentation: https://github.com/lumodelabs/premortem
 
 MIT
