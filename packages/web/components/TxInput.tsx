@@ -50,7 +50,7 @@ export function TxInput({ value, onChange, locked, aside, problem }: Props) {
       <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-5"><label htmlFor="tx-json" className="label">Transaction JSON</label>{aside}</div>
       <textarea id="tx-json" value={value} readOnly={locked} spellCheck={false} onChange={(e) => onChange?.(e.target.value)} aria-invalid={bad} aria-describedby={locked ? undefined : 'tx-status'}
         placeholder="Paste what tx.toJSON() gives you, drop a .json file, or paste a transaction hash"
-        className={`block w-full resize-y rounded-panel border-2 bg-panel px-[22px] py-5 code placeholder:text-mute ${locked ? 'h-48 text-mute' : 'h-[340px]'} ${bad ? 'border-dead' : over ? 'border-ink' : 'border-transparent hover:border-rule'}`} />
+        className={`block w-full resize-y rounded-panel border-2 bg-panel px-[22px] py-5 code transition-colors duration-150 placeholder:text-mute ${locked ? 'h-48 text-mute' : 'h-[340px]'} ${bad ? 'border-dead' : over ? 'border-ink' : 'border-transparent hover:border-rule'}`} />
       {!locked && <p id="tx-status" role="status">{problem ? <span className="flex gap-2 text-dead"><Icon name="cross" className="mt-[3px] size-[18px]" /><span className="min-w-0 [overflow-wrap:anywhere]">{problem}</span></span> : <Message v={v} />}</p>}
     </div>
   );

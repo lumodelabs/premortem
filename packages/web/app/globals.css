@@ -37,7 +37,8 @@
 @layer base {
   body { @apply bg-page font-sans text-ink antialiased; font-size: 16px; line-height: 1.5; }
   button, summary { cursor: pointer; }
-  summary { list-style: none; }
+  summary { list-style: none; transition: opacity 120ms ease-out; }
+  summary:active { opacity: .7; }
   summary::-webkit-details-marker { display: none; }
   :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 }
@@ -65,3 +66,18 @@
 .pulse .writing { clip-path: inset(-9px -99px 54% -99px); animation: write 1.3s cubic-bezier(.4, 0, .4, 1) infinite; }
 .found { animation: flash 1.6s ease-out; }
 @media (prefers-reduced-motion: reduce) { .pulse-run, .pulse .writing, .found { animation: none; } }
+
+/* Opening and closing a drawer: it grows to its height. Browsers without ::details-content get a fade. */
+@keyframes reveal { from { opacity: 0; transform: translateY(-6px); } }
+@supports selector(details::details-content) {
+  details { interpolate-size: allow-keywords; }
+  /* The clip margin keeps the 3px focus ring of what is inside from being cut. */
+  details::details-content { height: 0; opacity: 0; overflow: clip; overflow-clip-margin: 8px; transition: height 260ms cubic-bezier(.3, 0, .2, 1), opacity 200ms ease-out, content-visibility 260ms allow-discrete; }
+  details[open]::details-content { height: auto; opacity: 1; }
+}
+@supports not selector(details::details-content) { details[open] > :not(summary) { animation: reveal 200ms ease-out; } }
+/* No motion asked for: state changes are instant. */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after, ::details-content { transition-duration: .01ms !important; }
+  details[open] > :not(summary) { animation: none; }
+}

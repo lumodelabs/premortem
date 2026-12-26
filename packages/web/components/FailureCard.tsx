@@ -22,7 +22,7 @@ function CodeLines({ snippet }: { snippet: Snippet }) {
 
 /** Why one step fails, and what to do about it. Sits right under its step, next to the flat line. */
 export function FailureCard({ failure: f, network, snippet, details }: { failure: Failure; network: string; snippet?: Snippet; details: ReactNode }) {
-  const more = <Icon name="open" className="size-[18px] group-open:rotate-180" />;
+  const more = <Icon name="open" className="size-[18px] transition-transform duration-200 group-open:rotate-180" />;
   return (
     <article className="flex flex-col gap-6 pb-10 wide:pb-14">
       <div className="flex flex-col gap-2">

@@ -78,12 +78,12 @@ export function Premortem(p: Props) {
     <div className="flex min-h-screen flex-col bg-page text-ink">
       <header className="flex min-h-19 items-center justify-between gap-4 px-4 py-3 wide:px-10">
         <div className="flex items-end gap-3.5">
-          <button type="button" onClick={p.onNew} aria-label="premortem, start again" className="flex min-h-11 items-center"><Wordmark /></button>
-          <a href="https://lumode.io" className="hidden pb-3 leading-none text-mute hover:text-ink wide:block">by Lumode</a>
+          <button type="button" onClick={p.onNew} aria-label="premortem, start again" className="flex min-h-11 origin-left items-center transition-transform duration-150 motion-safe:active:scale-95"><Wordmark /></button>
+          <a href="https://lumode.io" className="hidden pb-3 leading-none text-mute underline decoration-transparent decoration-[1.5px] underline-offset-4 transition-[color,text-decoration-color] duration-200 ease-out hover:text-ink hover:decoration-ink active:opacity-60 wide:block">by Lumode</a>
         </div>
         <div className="flex items-center gap-2.5">
           {act && <div className="hidden gap-2.5 wide:flex">{act}</div>}
-          <button type="button" data-theme-toggle onClick={() => p.onThemeChange(dark ? 'light' : 'dark')} aria-label={dark ? 'Use the light theme' : 'Use the dark theme'} className="grid size-11 place-items-center rounded-full hover:bg-panel"><Icon name={dark ? 'sun' : 'moon'} className="size-5" /></button>
+          <button type="button" data-theme-toggle onClick={() => p.onThemeChange(dark ? 'light' : 'dark')} aria-label={dark ? 'Use the light theme' : 'Use the dark theme'} className="group grid size-11 place-items-center rounded-full transition-[background-color,transform] duration-150 hover:bg-panel active:bg-rule motion-safe:active:scale-90"><Icon name={dark ? 'sun' : 'moon'} className="size-5 transition-transform duration-300 group-hover:rotate-[20deg]" /></button>
         </div>
       </header>
 

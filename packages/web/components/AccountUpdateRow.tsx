@@ -29,7 +29,7 @@ function Line({ step: s, tight, chevron }: { step: Step; tight?: boolean; chevro
   return (
     <span className={`grid min-h-(--beat) grid-cols-[minmax(0,1fr)_auto] content-center items-center gap-x-4 pt-2.5 ${s.cause !== undefined && !tight ? 'pb-8 wide:pb-2.5' : 'pb-2.5'}`} style={{ '--in': Math.min(s.depth, 5) } as CSSProperties}>
       <span className="flex items-center gap-1.5 pl-[calc(var(--in)*10px)] title-3 wide:pl-[calc(var(--in)*22px)]">{s.depth > 0 && <Icon name="nested" className="size-4 text-mute" />}{refLabel(s.ref)}</span>
-      <span className={`flex items-center gap-2 wide:row-span-2 ${s.cause !== undefined && !tight ? 'wide:-translate-y-3' : ''}`}><StatusChip status={s.status} />{chevron && <Icon name="open" className="size-[18px] text-mute group-open:rotate-180" />}</span>
+      <span className={`flex items-center gap-2 wide:row-span-2 ${s.cause !== undefined && !tight ? 'wide:-translate-y-3' : ''}`}><StatusChip status={s.status} />{chevron && <Icon name="open" className="size-[18px] text-mute transition-transform duration-200 group-open:rotate-180" />}</span>
       <span className="col-span-2 flex flex-wrap gap-x-4 code text-mute wide:col-span-1 wide:pl-[calc(var(--in)*22px)]">
         <KeyChip publicKey={s.publicKey} plain /><span className="whitespace-nowrap">{s.amount}</span><AuthChip authorization={s.authorization} />
         {s.tokenId && !isMina(s.tokenId) && <span className="whitespace-nowrap text-unsure">custom token</span>}

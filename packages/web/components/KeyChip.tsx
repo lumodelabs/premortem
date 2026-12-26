@@ -20,7 +20,7 @@ export function KeyChip({ publicKey, plain }: { publicKey: string; /** No copy b
   return (
     <span className="inline-flex items-center">
       {key}
-      <button type="button" onClick={copy} data-copy={publicKey} aria-label={copied ? 'Copied' : 'Copy public key'} className="-my-2.5 grid size-11 place-items-center text-mute hover:text-ink">
+      <button type="button" onClick={copy} data-copy={publicKey} aria-label={copied ? 'Copied' : 'Copy public key'} className="-my-2.5 grid size-11 place-items-center text-mute transition-[color,transform] duration-150 hover:text-ink motion-safe:active:scale-90">
         <Icon name={copied ? 'check' : 'copy'} />
       </button>
     </span>

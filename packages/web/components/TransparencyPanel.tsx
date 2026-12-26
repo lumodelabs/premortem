@@ -28,7 +28,7 @@ export function TransparencyPanel({ result, run }: { result: SimulationResult; r
         <details className="group">
           <summary className="flex items-center justify-between gap-4 py-6">
             <span className="flex flex-col gap-1"><span className="title-3">How we got this result</span><span className="text-pretty text-mute">{counts.join(', ')}</span></span>
-            <Icon name="open" className="size-5 group-open:rotate-180" />
+            <Icon name="open" className="size-5 transition-transform duration-200 group-open:rotate-180" />
           </summary>
           <div className="flex flex-col gap-9 pt-2 pb-10">
             {result.limitations.length > 0 && <List title="Limitations">{result.limitations.map((l) => <li key={l} className={`${item} text-unsure`}>{l}</li>)}</List>}
@@ -53,7 +53,7 @@ export function TransparencyPanel({ result, run }: { result: SimulationResult; r
           </div>
         </details>
         <details className="group border-y border-rule">
-          <summary className="flex min-h-14 items-center justify-between gap-4 title-3">Raw result<Icon name="open" className="size-5 group-open:rotate-180" /></summary>
+          <summary className="flex min-h-14 items-center justify-between gap-4 title-3">Raw result<Icon name="open" className="size-5 transition-transform duration-200 group-open:rotate-180" /></summary>
           <div className="flex flex-col gap-3 pb-6">
             <div className="flex gap-2.5">
               <button type="button" className={btn} onClick={() => navigator.clipboard?.writeText(json).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1400); }, () => {})}>{copied ? 'Copied' : 'Copy'}</button>

@@ -48,7 +48,7 @@ export function AccountUpdateTree({ steps, detailsFor, failureFor, from = 1 }: P
                 <Pulse beat={beatFor[head.status]} at={at} />
                 <span className="grid min-h-(--beat) grid-cols-[minmax(0,1fr)_auto] content-center items-center gap-x-4 border-t border-rule">
                   <span className="title-3">Updates {head.ref} to {tail.ref}</span>
-                  <span className="flex items-center gap-2 wide:row-span-2"><StatusChip status={head.status} /><Icon name="open" className="size-[18px] text-mute group-open/fold:rotate-180" /></span>
+                  <span className="flex items-center gap-2 wide:row-span-2"><StatusChip status={head.status} /><Icon name="open" className="size-[18px] text-mute transition-transform duration-200 group-open/fold:rotate-180" /></span>
                   <span className="text-mute">{plural(g.length, 'step')}</span>
                 </span>
               </summary>

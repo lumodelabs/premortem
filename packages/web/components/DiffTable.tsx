@@ -40,7 +40,7 @@ function AccountDiff({ entry, at }: { entry: DiffEntry; at: number }) {
           {!isMina(entry.tokenId) && <span className="code text-unsure">{tokenLabel(entry.tokenId)}</span>}
         </div>
         <Rows changes={changes.slice(0, limit)} />
-        {rest.length > 0 && <details className="group border-t border-rule"><summary className={link}>Show {rest.length} more<Icon name="open" className="size-[18px] group-open:rotate-180" /></summary><Rows changes={rest} /></details>}
+        {rest.length > 0 && <details className="group border-t border-rule"><summary className={link}>Show {rest.length} more<Icon name="open" className="size-[18px] transition-transform duration-200 group-open:rotate-180" /></summary><Rows changes={rest} /></details>}
         {versions > 0 && <p className="border-t border-rule pt-2.5 text-mute">{plural(versions, 'internal version field')} also {versions === 1 ? 'changes' : 'change'}.</p>}
       </div>
     </li>
