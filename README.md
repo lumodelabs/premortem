@@ -30,6 +30,7 @@ A Mina transaction that fails costs you a fee, and the error you get back is a c
 - **Real state.** Accounts are fetched from a node, not guessed.
 - **The real ledger.** The transaction is applied by the same ledger code the network runs (through o1js), not by a re-implementation.
 - **An answer you can act on.** Expected vs actual, the likely cause, the fix. 47 failure codes have an explanation.
+- **Proofs are checked.** Each proof is verified against the verification key the account has on chain, on the transaction exactly as you sent it. A proof made for another contract, another network, or changed after proving fails with `Invalid_proof`.
 - **Honest about shortcuts.** Everything premortem changed on its copy of the ledger, and everything it assumed, is listed in the result.
 - **Nothing stored.** Your transaction lives in memory for the length of the request.
 
@@ -103,7 +104,7 @@ Packages:
 
 premortem says this in every result, and so does this page.
 
-- **Proofs and signatures are not verified.** Proofs are assumed valid. Signatures are replaced, because every key is aliased.
+- **Signatures are not verified.** Every key is aliased and the transaction is re-signed, so a wrong signature is not caught. Proofs are checked against the verification key on chain. One whose account has no key there yet is reported as not checked.
 - **The pool is not the ledger.** A node's pool refuses some transactions before any block. Two of its rules are modelled (nonce and minimum fee); the others are not.
 - **A hash that is already in a block is replayed against today's state.** It fails for reasons that come from having been applied, and the result says so.
 - **Hashes reach back about 14 hours** (the node's pool and the blocks it still holds). For anything older, paste the JSON.
@@ -113,7 +114,7 @@ premortem says this in every result, and so does this page.
 ## How accurate is it
 
 - **Against the ledger:** 1000 generated scenarios, premortem agrees with the ledger on the verdict in **1000/1000** and on the root failure codes in **998/1000**. This measures premortem's own pipeline, not real traffic. [Report](docs/CONFORMANCE.md).
-- **Against a real chain:** on devnet, 15 cases on a small zkApp and 21 on a richer one (a vault with reducer, events and permissions). The verdict matched the chain in 15/15 and 20/21. The one miss is a wrong verification key, which premortem does not catch because proofs are not verified. [Run notes](docs/DEVNET.md).
+- **Against a real chain:** on devnet, 15 cases on a small zkApp and 21 on a richer one (a vault with reducer, events and permissions). The verdict matched the chain in 15/15 and 20/21. The one miss was a proof made for another contract; premortem now catches it (checked afterwards against devnet, not re-sent). [Run notes](docs/DEVNET.md).
 - **Not measured:** agreement on real mainnet transactions. That needs the account state at the moment each transaction was sent, which is not available.
 
 ## Brand
