@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { Field, Mina, ZkProgram } from 'o1js';
-import { checkProofs } from '../src/proofs.js';
+import { checkProofs, twice } from '../src/proofs.js';
 import { type World, buildPayment, buildUpdate, createWorld } from './scenarios.js';
 
 let w: World;
@@ -89,5 +89,26 @@ describe('checkProofs', () => {
     // without that earlier update there is nothing to check against
     tx.accountUpdates.shift();
     expect((await checkProofs(tx, bare, TESTNET))[0]?.result).toBe('no-verification-key');
+  });
+});
+
+describe('twice', () => {
+  const seq = (...outcomes: (boolean | 'throw')[]) => {
+    let n = 0;
+    return async () => {
+      const o = outcomes[n++];
+      if (o === 'throw') throw new Error('one-off');
+      return o === true;
+    };
+  };
+  it('passes when the first try passes', async () => expect(await twice(seq(true))).toBe(true));
+  it('passes when only the first try failed or threw (a one-off in the verifier)', async () => {
+    expect(await twice(seq(false, true))).toBe(true);
+    expect(await twice(seq('throw', true))).toBe(true);
+  });
+  it('reports invalid only after two failures, however they fail', async () => {
+    expect(await twice(seq(false, false))).toBe(false);
+    expect(await twice(seq('throw', 'throw'))).toBe(false);
+    expect(await twice(seq(false, 'throw'))).toBe(false);
   });
 });

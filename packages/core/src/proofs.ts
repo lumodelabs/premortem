@@ -62,7 +62,7 @@ export async function checkProofs(
       }
       let found: ProofCheck | undefined;
       for (const networkId of networkIds) {
-        if (await verifyOne(tx, i, vkData, networkId)) {
+        if (await twice(() => verifyOne(tx, i, vkData, networkId))) {
           found = { ...base, result: 'valid', networkId };
           break;
         }
@@ -75,18 +75,30 @@ export async function checkProofs(
   }
 }
 
-async function verifyOne(tx: ZkappCommandJson, index: number, vkData: string, networkId: string): Promise<boolean> {
-  try {
-    // Only the id matters: nothing is fetched from this instance.
-    Mina.setActiveInstance(Mina.Network({ networkId: networkId as any, mina: 'http://127.0.0.1:0/graphql' }));
-    const parsed: any = Mina.Transaction.fromJSON(JSON.stringify(tx));
-    const au = parsed.transaction.accountUpdates[index];
-    const pi = au.toPublicInput(parsed.transaction);
-    return await verify(
-      { maxProofsVerified: 2, proof: au.authorization.proof, publicInput: [pi.accountUpdate.toString(), pi.calls.toString()], publicOutput: [] },
-      vkData,
-    );
-  } catch {
-    return false;
+/**
+ * A proof that does not verify is only reported as invalid after a second try. A verification that throws is also
+ * treated as "did not verify" (a damaged proof throws), but an unrelated one-off failure in the verifier (seen once,
+ * never reproduced) must not tell someone that a good proof is bad.
+ */
+export async function twice(check: () => Promise<boolean>): Promise<boolean> {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      if (await check()) return true;
+    } catch {
+      /* try once more */
+    }
   }
+  return false;
+}
+
+async function verifyOne(tx: ZkappCommandJson, index: number, vkData: string, networkId: string): Promise<boolean> {
+  // Only the id matters: nothing is fetched from this instance.
+  Mina.setActiveInstance(Mina.Network({ networkId: networkId as any, mina: 'http://127.0.0.1:0/graphql' }));
+  const parsed: any = Mina.Transaction.fromJSON(JSON.stringify(tx));
+  const au = parsed.transaction.accountUpdates[index];
+  const pi = au.toPublicInput(parsed.transaction);
+  return await verify(
+    { maxProofsVerified: 2, proof: au.authorization.proof, publicInput: [pi.accountUpdate.toString(), pi.calls.toString()], publicOutput: [] },
+    vkData,
+  );
 }
