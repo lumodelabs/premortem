@@ -20,6 +20,7 @@ export const paths: Record<Beat, { line: string; flat?: string }> = {
   solid: { line: full },
   faint: { line: full },
   writing: { line: full },
-  broken: { line: 'M60 0V40L51 45L106 50', flat: 'M60 62V124.5' },
+  // The beat comes back to the line (60, 62) and the red line goes on from there.
+  broken: { line: 'M60 0V40L51 45L106 50L60 62', flat: 'M60 62V124.5' },
   cut: { line: 'M60 0V40L38 50M82 66L60 76V86' },
 };

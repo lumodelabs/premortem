@@ -155,7 +155,7 @@ function spine(root: HTMLElement, calm: boolean) {
       if (p.section && y > p.lead + height * 0.45) p.section.dataset.on = '';
       if (y < 0 || (done && p !== parts[parts.length - 1])) continue;
       const local = ((y - p.lead) / height) * 124;
-      const dead = p.beat === 'broken' && local > 56;
+      const dead = p.beat === 'broken' && local > 62; // the beat has come back down; from here the line is red and flat
       const inside = height > 0 && local > 0 && local < 124 && !dead;
       here = { x: ((inside ? at(p.points, 1, local) : 60) / 200) * p.el.offsetWidth, dead };
     }
