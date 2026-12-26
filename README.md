@@ -36,39 +36,38 @@ A Mina transaction that fails costs you a fee, and the error you get back is a c
 
 ## Quick start
 
-You need Node `>= 22.19.5` and pnpm.
-
-```sh
-pnpm install
-pnpm build
-```
+You need Node `>= 22.19.5`.
 
 ### Command line
 
 ```sh
-pnpm premortem check tx.json --network devnet
-pnpm premortem check --hash 5Jtg… --network mainnet   # a pending or recent transaction, by its hash
+npx @lumode/premortem check tx.json --network devnet
+npx @lumode/premortem check --hash 5Jtg… --network mainnet   # a pending or recent transaction, by its hash
 ```
+
+Or install it once: `npm i -g @lumode/premortem`, then run `premortem check …`.
 
 Exit code `0` it would succeed, `1` it would fail, `2` tool error or no verdict. In CI treat `2` like `1`. More in [`packages/cli`](packages/cli/README.md).
 
 ### Web
 
-```sh
-pnpm --filter @premortem/web dev
-```
+The web app is not published; run it from a clone (`pnpm install && pnpm --filter @premortem/web dev`).
 
 Paste what `tx.toJSON()` gives you, drop a `.json` file, or paste a transaction hash. Press `⌘ Enter` to simulate. A custom GraphQL endpoint is off outside development unless `PREMORTEM_ALLOW_CUSTOM_URL=1` is set.
 
 ### From an AI assistant (MCP)
 
 ```sh
-claude mcp add premortem -- node /absolute/path/to/premortem/packages/mcp/bin/premortem-mcp.js
+claude mcp add premortem -- npx -y @lumode/premortem-mcp
 ```
 
 Then ask: *"Why would this transaction fail on devnet?"* Three read-only tools: `simulate_transaction`, `explain_failure`, `get_transaction`. See [`packages/mcp`](packages/mcp/README.md).
 
 ### As a library
+
+```sh
+npm i @lumode/premortem-core
+```
 
 ```ts
 import { simulate } from '@lumode/premortem-core';
@@ -156,6 +155,8 @@ premortem is an independent project. It does not use Mina's logo or colours.
 ## Development
 
 ```sh
+pnpm install
+pnpm build
 pnpm test         # offline, about 45 s: it compiles a zkApp and builds proofs
 pnpm typecheck
 pnpm build

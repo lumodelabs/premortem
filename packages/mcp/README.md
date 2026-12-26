@@ -5,9 +5,10 @@ Lets an AI assistant (Claude Code, Claude Desktop, any MCP client) simulate a Mi
 ## Add it to Claude Code
 
 ```sh
-pnpm install && pnpm build                       # once, in this repository
-claude mcp add premortem -- node /absolute/path/to/premortem/packages/mcp/bin/premortem-mcp.js
+claude mcp add premortem -- npx -y @lumode/premortem-mcp
 ```
+
+From a clone of the repository instead: `pnpm install && pnpm build`, then `claude mcp add premortem -- node /absolute/path/to/premortem/packages/mcp/bin/premortem-mcp.js`.
 
 Then ask, for example: *"Why would this transaction fail on devnet? `<paste tx.toJSON()>`"* or *"Simulate transaction `5Jtg…` on mainnet."*
 

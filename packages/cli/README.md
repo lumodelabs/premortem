@@ -20,6 +20,13 @@ $ premortem check tx.json --network devnet
 
 `tx.json` is the output of `tx.toJSON()` (o1js `3.1.0`). Node `>= 22.19.5`.
 
+## Install
+
+```sh
+npx @lumode/premortem check tx.json --network devnet
+# or install it: npm i -g @lumode/premortem   (then: premortem check …)
+```
+
 ## Usage
 
 ```
