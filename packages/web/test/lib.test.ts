@@ -4,6 +4,8 @@ import { describeAccountUpdate, txDetails } from '../lib/account-update';
 import { compare, formatNanomina, shortKey, tokenLabel } from '../lib/format';
 import { HASH_PATTERN, looksLikeHash } from '../lib/hash';
 import { verificationNote } from '../lib/verification';
+import { exampleAccountKey, exampleFailure, otherFailures } from '../lib/landing-data';
+import { themeKey, themeScript } from '../lib/theme-script';
 import { formatJson } from '../lib/json';
 import { networkName, networkReady } from '../lib/network';
 import { snippetFor } from '../lib/snippet';
@@ -220,4 +222,33 @@ describe('what was verified', () => {
     const f = { code: 'Invalid_proof', title: 'x', accountUpdate: 0, origin: 'preflight', cancelledAccountUpdates: [], explanation: { summary: 's', expected: 'a proof', actual: 'no proof', likelyCause: 'c', fix: 'f' } } as Failure;
     expect(compare(f, 'Mainnet')).toBeNull();
   });
+});
+
+describe('front page data', () => {
+  it('only shows failure codes premortem really reports', () => {
+    for (const code of [exampleFailure.code, ...otherFailures.map((f) => f.code)]) expect(ALL_CODES).toContain(code);
+  });
+  it('the example failure fills the expected/found panel and points at the example account', () => {
+    expect(compare(exampleFailure, 'Mainnet')).toMatchObject({ field: 'appState[0]', expected: '11', actual: '55' });
+    expect(exampleFailure.account?.publicKey).toBe(exampleAccountKey);
+    expect(exampleAccountKey).toMatch(/^B62q/);
+  });
+});
+
+describe('theme script (runs before the first paint, on both pages)', () => {
+  /** Run the script against a fake page. */
+  function run(opts: { saved?: string; query?: string; broken?: boolean }) {
+    const doc = { documentElement: { dataset: {} as Record<string, string> } };
+    const storage = { getItem: (k: string) => (opts.broken ? (() => { throw new Error('private mode'); })() : k === themeKey ? opts.saved ?? null : null) };
+    new Function('document', 'localStorage', 'location', 'URLSearchParams', themeScript)(doc, storage, { search: opts.query ?? '' }, URLSearchParams);
+    return doc.documentElement.dataset.theme;
+  }
+  it('uses the saved theme', () => expect(run({ saved: 'dark' })).toBe('dark'));
+  it('leaves the default (light) alone when nothing is saved or the value is unknown', () => {
+    expect(run({})).toBeUndefined();
+    expect(run({ saved: 'purple' })).toBeUndefined();
+  });
+  it('lets ?theme= win over the saved one', () => expect(run({ saved: 'light', query: '?theme=dark' })).toBe('dark'));
+  it('does not throw when storage is not available', () => expect(run({ broken: true })).toBeUndefined());
+  it('uses the same key as the app', () => expect(themeKey).toBe('premortem-theme'));
 });

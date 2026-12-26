@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 import { verificationNote } from '../lib/verification';
 import { type CSSProperties, type ReactNode, useEffect, useState } from 'react';
 import type { AccountUpdateRef, SimulationResult, Snippet, TxDetails } from '../lib/types';
@@ -43,7 +44,6 @@ type Props = {
   onThemeChange: (t: 'light' | 'dark') => void;
   onSimulate: () => void;
   onCancel: () => void;
-  onNew: () => void;
   onEdit: () => void;
 };
 
@@ -79,7 +79,7 @@ export function Premortem(p: Props) {
     <div className="flex min-h-screen flex-col bg-page text-ink">
       <header className="flex min-h-19 items-center justify-between gap-4 px-4 py-3 wide:px-10">
         <div className="flex items-end gap-3.5">
-          <button type="button" onClick={p.onNew} aria-label="premortem, start again" className="flex min-h-11 origin-left items-center transition-transform duration-150 motion-safe:active:scale-95"><Wordmark /></button>
+          <Link href="/" aria-label="premortem, front page" className="flex min-h-11 origin-left items-center transition-transform duration-150 motion-safe:active:scale-95"><Wordmark /></Link>
           <a href="https://lumode.io" className="hidden pb-3 leading-none text-mute underline decoration-transparent decoration-[1.5px] underline-offset-4 transition-[color,text-decoration-color] duration-200 ease-out hover:text-ink hover:decoration-ink active:opacity-60 wide:block">by Lumode</a>
         </div>
         <div className="flex items-center gap-2.5">

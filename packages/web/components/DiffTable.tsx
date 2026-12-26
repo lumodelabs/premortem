@@ -8,7 +8,7 @@ import { link } from './ui';
 const limit = 8;
 const value = (field: string, v: string | undefined) => (v === undefined ? 'nothing' : field === 'balance' ? formatNanomina(v) : v);
 
-function Rows({ changes }: { changes: DiffEntry['changes'] }) {
+export function Rows({ changes }: { changes: DiffEntry['changes'] }) {
   const cell = 'min-w-0 text-left font-normal [overflow-wrap:anywhere]';
   return (
     <table role="table" className="block w-full">
