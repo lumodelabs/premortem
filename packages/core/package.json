@@ -1,7 +1,6 @@
 {
   "name": "@premortem/core",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.1.0",
   "license": "MIT",
   "type": "module",
   "main": "./dist/index.js",
@@ -20,9 +19,31 @@
   },
   "files": [
     "dist",
-    "src"
+    "config"
   ],
   "scripts": {
-    "build": "tsc -b tsconfig.build.json"
+    "build": "tsc -b tsconfig.build.json",
+    "prepack": "tsc -b tsconfig.build.json"
+  },
+  "description": "Simulate a Mina zkApp transaction against real chain state before sending it, and explain why it would fail. The premortem engine.",
+  "keywords": [
+    "mina",
+    "zkapp",
+    "o1js",
+    "simulator",
+    "transaction",
+    "premortem"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lumodelabs/premortem.git",
+    "directory": "packages/core"
+  },
+  "homepage": "https://github.com/lumodelabs/premortem#readme",
+  "bugs": {
+    "url": "https://github.com/lumodelabs/premortem/issues"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

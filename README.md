@@ -29,7 +29,7 @@ A Mina transaction that fails costs you a fee, and the error you get back is a c
 
 - **Real state.** Accounts are fetched from a node, not guessed.
 - **The real ledger.** The transaction is applied by the same ledger code the network runs (through o1js), not by a re-implementation.
-- **An answer you can act on.** Expected vs actual, the likely cause, the fix. 47 failure codes have an explanation.
+- **An answer you can act on.** Expected vs actual, the likely cause, the fix. 48 failure codes have an explanation.
 - **Proofs are checked.** Each proof is verified against the verification key the account has on chain, on the transaction exactly as you sent it. A proof made for another contract, another network, or changed after proving fails with `Invalid_proof`.
 - **Honest about shortcuts.** Everything premortem changed on its copy of the ledger, and everything it assumed, is listed in the result.
 - **Nothing stored.** Your transaction lives in memory for the length of the request.
@@ -109,7 +109,7 @@ premortem says this in every result, and so does this page.
 - **A hash that is already in a block is replayed against today's state.** It fails for reasons that come from having been applied, and the result says so.
 - **Hashes reach back about 14 hours** (the node's pool and the blocks it still holds). For anything older, paste the JSON.
 - **Some transactions get no verdict.** For example a custom token whose owner is not part of the transaction.
-- **The devnet endpoint comes from Auro's status page**, not from official Mina docs. The mainnet endpoint is unconfirmed in official docs. Both live in [`config/networks.json`](config/networks.json).
+- **The devnet endpoint comes from Auro's status page**, not from official Mina docs. The mainnet endpoint is unconfirmed in official docs. Both live in [`packages/core/config/networks.json`](packages/core/config/networks.json).
 
 ## How accurate is it
 

@@ -1,16 +1,45 @@
 {
   "name": "@premortem/cli",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.1.0",
   "license": "MIT",
   "type": "module",
   "description": "Simulate a Mina zkApp transaction against real chain state before sending it, and explain why it would fail.",
-  "bin": { "premortem": "./bin/premortem.js" },
+  "bin": {
+    "premortem": "./bin/premortem.js"
+  },
   "main": "./dist/index.js",
-  "files": ["bin", "dist"],
-  "engines": { "node": ">=22.19.5" },
-  "scripts": { "build": "tsc -b tsconfig.build.json" },
+  "files": [
+    "bin",
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22.19.5"
+  },
+  "scripts": {
+    "build": "tsc -b tsconfig.build.json",
+    "prepack": "pnpm build"
+  },
   "dependencies": {
     "@premortem/core": "workspace:*"
+  },
+  "keywords": [
+    "mina",
+    "zkapp",
+    "o1js",
+    "cli",
+    "simulator",
+    "premortem"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lumodelabs/premortem.git",
+    "directory": "packages/cli"
+  },
+  "homepage": "https://github.com/lumodelabs/premortem#readme",
+  "bugs": {
+    "url": "https://github.com/lumodelabs/premortem/issues"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }
