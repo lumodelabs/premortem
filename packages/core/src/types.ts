@@ -145,6 +145,8 @@ export interface SimulationResult {
     globalSlotSinceGenesis: string;
     o1js: string;
     durationMs: number;
+    /** Where the time went, in ms: o1js bindings, fetching state, checking proofs (and its two parts), mirror, apply. For finding slow spots. */
+    stagesMs?: Record<string, number>;
   };
 }
 

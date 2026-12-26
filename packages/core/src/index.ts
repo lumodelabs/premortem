@@ -108,7 +108,16 @@ export function simulate(tx: string | object, opts: SimulateOptions = {}): Promi
 
 async function simulateNow(input: string | object, opts: SimulateOptions): Promise<SimulationResult> {
   const t0 = Date.now();
+  // Where the time goes, for finding slow spots (it is in the result: meta.stagesMs).
+  const stages: Record<string, number> = {};
+  let lapAt = t0;
+  const lap = (name: string) => {
+    const now = Date.now();
+    stages[name] = now - lapAt;
+    lapAt = now;
+  };
   await initializeBindings();
+  lap('bindings');
 
   // F1
   const parsed = parseTransaction(input);
@@ -121,11 +130,16 @@ async function simulateNow(input: string | object, opts: SimulateOptions): Promi
     source.getNetworkState(),
     Promise.all(parsed.accounts.map(async (a) => [a, await source.getAccount(a.publicKey, a.tokenId)] as const)),
   ]);
+  lap('fetch');
   const accounts = new Map<string, ChainAccount>();
   for (const [a, acct] of fetched) if (acct) accounts.set(`${a.publicKey}:${a.tokenId}`, acct);
 
   // The proofs are checked on the transaction as sent, before any key is replaced.
-  const proofs = await checkProofs(parsed.json, accounts, proofNetworkIds(opts.source ? undefined : opts.network), opts.proofsAlreadyAccepted);
+  const proofTiming = { prepareMs: 0, verifyMs: 0 };
+  const proofs = await checkProofs(parsed.json, accounts, proofNetworkIds(opts.source ? undefined : opts.network), opts.proofsAlreadyAccepted, proofTiming);
+  lap('proofs');
+  stages.proofsPrepare = proofTiming.prepareMs;
+  stages.proofsVerify = proofTiming.verifyMs;
 
   const base = {
     proofs,
@@ -152,7 +166,7 @@ async function simulateNow(input: string | object, opts: SimulateOptions): Promi
         status: status(i),
       };
     });
-  const finish = (r: Omit<SimulationResult, 'meta'>): SimulationResult => ({ ...r, meta: { ...base.meta, durationMs: Date.now() - t0 } });
+  const finish = (r: Omit<SimulationResult, 'meta'>): SimulationResult => ({ ...r, meta: { ...base.meta, durationMs: Date.now() - t0, stagesMs: { ...stages } } });
 
   // custom tokens: derived from their owner's key, so the owner has to be part of the transaction and exist
   const tokens = resolveTokenOwners(parsed);
@@ -217,8 +231,10 @@ async function simulateNow(input: string | object, opts: SimulateOptions): Promi
   for (const a of parsed.accounts) aliases.ensure(a.publicKey);
   for (const [token, owner] of tokens.owners) aliases.ensureToken(token, owner);
   const mirror = await buildMirror(accounts, aliases);
+  lap('mirror');
   opts.onProgress?.('apply');
   const applied = applyOnMirror(mirror, pf.neutralized, aliases, networkState, pf.nonceFixups);
+  lap('apply');
 
   const limitations = [...pf.limitations, ...mirror.mismatches.map((m) => `Mirror differs from chain: ${m}.`)];
   if (applied.internalError) {

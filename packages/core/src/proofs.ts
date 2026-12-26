@@ -26,6 +26,8 @@ export async function checkProofs(
   networkIds: readonly string[],
   /** The transaction is already in a block: its proofs were accepted there, so a mismatch now means the key changed. */
   alreadyAccepted = false,
+  /** Filled in: ms spent reading the transaction, and ms spent in o1js' verify(). */
+  timing?: { prepareMs: number; verifyMs: number },
 ): Promise<ProofCheck[]> {
   const proved = tx.accountUpdates.map((au: any, i: number) => [au, i] as const).filter(([au]) => au.body.authorizationKind.isProved);
   if (proved.length === 0) return [];
@@ -62,7 +64,7 @@ export async function checkProofs(
       }
       let found: ProofCheck | undefined;
       for (const networkId of networkIds) {
-        if (await twice(() => verifyOne(tx, i, vkData, networkId))) {
+        if (await twice(() => verifyOne(tx, i, vkData, networkId, timing))) {
           found = { ...base, result: 'valid', networkId };
           break;
         }
@@ -91,14 +93,19 @@ export async function twice(check: () => Promise<boolean>): Promise<boolean> {
   return false;
 }
 
-async function verifyOne(tx: ZkappCommandJson, index: number, vkData: string, networkId: string): Promise<boolean> {
+async function verifyOne(tx: ZkappCommandJson, index: number, vkData: string, networkId: string, timing?: { prepareMs: number; verifyMs: number }): Promise<boolean> {
+  const t0 = Date.now();
   // Only the id matters: nothing is fetched from this instance.
   Mina.setActiveInstance(Mina.Network({ networkId: networkId as any, mina: 'http://127.0.0.1:0/graphql' }));
   const parsed: any = Mina.Transaction.fromJSON(JSON.stringify(tx));
   const au = parsed.transaction.accountUpdates[index];
   const pi = au.toPublicInput(parsed.transaction);
-  return await verify(
+  const t1 = Date.now();
+  if (timing) timing.prepareMs += t1 - t0;
+  const ok = await verify(
     { maxProofsVerified: 2, proof: au.authorization.proof, publicInput: [pi.accountUpdate.toString(), pi.calls.toString()], publicOutput: [] },
     vkData,
   );
+  if (timing) timing.verifyMs += Date.now() - t1;
+  return ok;
 }
