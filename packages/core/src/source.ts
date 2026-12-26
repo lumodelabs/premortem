@@ -12,9 +12,9 @@ export interface NetworkConfig {
   status?: string;
 }
 
-/** Endpoints live in `config/networks.json` at the repo root, never in logic. */
+/** Endpoints live in `config/networks.json` inside this package (it ships with it), never in logic. */
 export function loadNetworks(path?: string): Record<string, NetworkConfig> {
-  const file = path ?? fileURLToPath(new URL('../../../config/networks.json', import.meta.url));
+  const file = path ?? fileURLToPath(new URL('../config/networks.json', import.meta.url));
   const raw = JSON.parse(readFileSync(file, 'utf8'));
   delete raw._comment;
   return raw;

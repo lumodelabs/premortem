@@ -8,7 +8,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 
 export type NetName = 'devnet' | 'mainnet';
 export const networks = JSON.parse(
-  readFileSync(join(here, '..', 'config', 'networks.json'), 'utf8')
+  readFileSync(join(here, '..', 'packages', 'core', 'config', 'networks.json'), 'utf8')
 ) as Record<NetName, { graphql: string[]; archive: string[]; networkId: string }>;
 
 export const keysPath = join(here, '.keys', 'devnet.json');

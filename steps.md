@@ -32,7 +32,7 @@ Goal: answer "does Approach A work?" Do not write UI. Do not build core yet.
 - [x] confirm the 39 error codes (all present; 6+ more exist, see SPIKE_RESULTS) list against `errors.js`
 
 ### 0.3 Network config
-- [~] `config/networks.json` written; mainnet URL unconfirmed, archive unreachable. `config` file with mainnet/devnet GraphQL + archive endpoints from official docs (no hardcoding in logic)
+- [~] `config/networks.json` written (now `packages/core/config/networks.json`); mainnet URL unconfirmed, archive unreachable. `config` file with mainnet/devnet GraphQL + archive endpoints from official docs (no hardcoding in logic)
 
 ### S1: does `applyJsonTransaction` verify signatures / proofs? (most important)
 - [x] script in `spikes/s1-*.ts`: seed-style tx with a fake signature, applied directly to `Ledger`, skipping the JS `verifyAccountUpdate` layer

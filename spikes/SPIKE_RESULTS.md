@@ -41,7 +41,7 @@ Additional findings:
 - o1js `package.json` `exports` exposes only the root, so internal helpers like `Ml.fromPublicKey` cannot be imported. `spikes/lib.ts` re-implements `mlPublicKey` / `mlTokenId` (`MlPublicKey = [0, x, isOdd ? 1 : 0]`).
 - Error output of `applyJsonTransaction` is JSON: `[[], [["Failure_a"], ["Failure_b"]]]`. First list is for the fee payer, then one list per account update, each holding that update's failure codes. Signature failures are plain strings, not this JSON.
 
-## 0.3 Network endpoints (`config/networks.json`)
+## 0.3 Network endpoints (`config/networks.json`, now `packages/core/config/networks.json`)
 
 | Endpoint | Source | Probe result (2026-12-17) |
 |---|---|---|

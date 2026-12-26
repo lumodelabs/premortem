@@ -29,7 +29,7 @@ premortem check --hash <tx hash> --network mainnet     # or: premortem check <tx
 
 | Option | |
 |---|---|
-| `-n, --network` | `mainnet`, `devnet`, or a GraphQL endpoint URL. **Required.** Endpoints for the names live in `config/networks.json`. |
+| `-n, --network` | `mainnet`, `devnet`, or a GraphQL endpoint URL. **Required.** Endpoints for the names live in `packages/core/config/networks.json`. |
 | `--json` | One JSON document on stdout instead of text. |
 | `-v, --verbose` | Also show pre-flight checks, before/after of every normalization, and every changed field. |
 | `--no-color` | No colors. Colors are also off when stdout is not a terminal or `NO_COLOR` is set. |
