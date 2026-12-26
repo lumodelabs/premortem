@@ -9,6 +9,7 @@ import { findTransaction } from './lookup.js';
 import { parseTransaction } from './parse.js';
 import { checkProofs, proofNetworkIds } from './proofs.js';
 import { resolveTokenOwners } from './tokens.js';
+import { tuneWorkers } from './workers.js';
 import { runPreflight } from './preflight.js';
 import { GraphqlSource, resolveEndpoints } from './source.js';
 import {
@@ -116,8 +117,10 @@ async function simulateNow(input: string | object, opts: SimulateOptions): Promi
     stages[name] = now - lapAt;
     lapAt = now;
   };
+  const pool = tuneWorkers();
   await initializeBindings();
   lap('bindings');
+  Object.assign(stages, { workers: pool.workers, cpus: pool.cpus, cpuQuotaX100: Number.isFinite(pool.quota) ? Math.round(pool.quota * 100) : -1 });
 
   // F1
   const parsed = parseTransaction(input);
