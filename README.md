@@ -51,7 +51,7 @@ Exit code `0` it would succeed, `1` it would fail, `2` tool error or no verdict.
 
 ### Web
 
-The web app is not published; run it from a clone (`pnpm install && pnpm --filter @premortem/web dev`). `/` is the front page and `/app` is the app.
+The web app is live at **https://premortem.lumode.io** (`/` is the front page, `/app` is the app). To run it yourself, from a clone (`pnpm install && pnpm --filter @premortem/web dev`). `/` is the front page and `/app` is the app.
 
 Paste what `tx.toJSON()` gives you, drop a `.json` file, or paste a transaction hash. Press `⌘ Enter` to simulate. A custom GraphQL endpoint is off outside development unless `PREMORTEM_ALLOW_CUSTOM_URL=1` is set.
 

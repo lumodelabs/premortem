@@ -82,3 +82,11 @@ Each of the 39 known error codes (list in PRD Technical Plan §3) gets an explai
 ## Testing
 
 Fixtures that deliberately trigger each error code, golden tests on `simulate()` + explainer output, conformance tests against real devnet/mainnet transactions (target 95%+ agreement), full re-run on every o1js version bump.
+
+## Deployment (web)
+
+- **Vercel**, project `premortem` in the team `lumodelabs-8756` (Hobby plan, which is for non-commercial use: move to Pro, or to Cloudflare Paid + a Container, when there is income). Root directory `packages/web`; every push to `main` deploys to production. Node is pinned to 24.x in `packages/web/package.json` (Vercel otherwise picks the newest, which o1js 3.1.0 has not been tried on).
+- **Domain** `premortem.lumode.io`, and `www.premortem.lumode.io` redirects to it (308, set in Vercel). Both are DNS-only CNAMEs in the Cloudflare zone `lumode.io`, pointing to the value Vercel shows under Settings > Domains. The proxy must stay off: Vercel needs to see the real DNS target to issue its certificate and the real visitor IP for the firewall. `lumode.io` and `www.lumode.io` are a different Worker (`lumode-landing`) and stay proxied.
+- **Firewall** (Vercel > Firewall): one rate-limit rule, 15 requests per 60 s per IP on `/api/simulate`, answer 429. The simulation is CPU heavy and the API is public. Hobby allows one such rule.
+- Things that only break on Vercel, because it copies only traced files: `next.config.ts` has `outputFileTracingIncludes` for `networks.json`; `GraphqlSource` finds o1js in the pnpm store when it cannot resolve it from its own folder (`locateO1jsFetchModule`); `pnpm-workspace.yaml` must decide every install script (`allowBuilds`), or `pnpm install` fails in CI.
+- Known: the first proof check on a cold function takes about 35 s (about 5 s warm), against 2 s on a laptop. A plain transaction takes 3 to 6 s.
