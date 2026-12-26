@@ -1,7 +1,6 @@
 import { fetchAccount, fetchLastBlock, PublicKey, Field, TokenId, initializeBindings } from 'o1js';
 import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import { ChainAccount, DEFAULT_TOKEN_ID, NetworkState, PremortemError, StateSource } from './types.js';
 
 export interface NetworkConfig {
@@ -50,14 +49,54 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
  * is still syncing answers first with "no such account", or the list even points at another network. The public API can
  * set that list but not read it, hence the module path. It is emptied only while our own requests are running.
  */
-// getBuiltinModule: bundlers (Turbopack) otherwise follow the resolve() statically and fail on o1js' CJS build
-const o1jsDir = dirname(process.getBuiltinModule('node:module').createRequire(import.meta.url).resolve('o1js'));
-const o1jsFetchModule = pathToFileURL(join(o1jsDir, 'lib/mina/v1/fetch.js')).href;
+// getBuiltinModule: bundlers (Turbopack) otherwise follow the resolve() statically and fail on o1js' CJS build. The same
+// goes for fs and path below: a bundler that sees path.join(process.cwd(), ...) would pull the whole project into the output.
+const builtin = (name: string): any => (process as any).getBuiltinModule(name);
+
+/**
+ * Where o1js' own `lib/mina/v1/fetch.js` is, as a file URL. Normally `resolve('o1js')` from this file finds it. In a
+ * deployment that copies only the files a bundler traced (Vercel), o1js sits in the pnpm store and is not linked from here,
+ * so it is looked for there, going up from the working directory. Exported for tests.
+ */
+export function locateO1jsFetchModule(opts: { resolve?: () => string; roots?: string[] } = {}): string {
+  const { existsSync, readdirSync } = builtin('node:fs');
+  const { dirname, join, parse } = builtin('node:path');
+  const tail = 'lib/mina/v1/fetch.js';
+  try {
+    const entry = (opts.resolve ?? (() => builtin('node:module').createRequire(import.meta.url).resolve('o1js')))();
+    const file = join(dirname(entry), tail);
+    if (existsSync(file)) return builtin('node:url').pathToFileURL(file).href;
+  } catch {
+    /* not linked from here: look in the store */
+  }
+  const starts: string[] = opts.roots ?? [process.cwd()];
+  for (let dir of starts) {
+    for (;;) {
+      const modules = join(dir, 'node_modules');
+      const homes = [join(modules, 'o1js')];
+      try {
+        for (const name of readdirSync(join(modules, '.pnpm'))) if (name.startsWith('o1js@')) homes.push(join(modules, '.pnpm', name, 'node_modules', 'o1js'));
+      } catch {
+        /* no pnpm store here */
+      }
+      for (const home of homes) {
+        const file = join(home, 'dist/node', tail);
+        if (existsSync(file)) return builtin('node:url').pathToFileURL(file).href;
+      }
+      const up = dirname(dir);
+      if (up === dir || dir === parse(dir).root) break;
+      dir = up;
+    }
+  }
+  throw new PremortemError('Could not find o1js to read its fallback node list from.', 'internal');
+}
+let o1jsFetchModule: string | undefined;
 const none: string[] = [];
 let running = 0;
 let callersFallbacks: string[] = none;
 
 async function withoutCallerFallbacks<T>(fn: () => Promise<T>): Promise<T> {
+  o1jsFetchModule ??= locateO1jsFetchModule();
   const { networkConfig } = await import(/* turbopackIgnore: true */ /* webpackIgnore: true */ o1jsFetchModule);
   if (!Array.isArray(networkConfig?.minaFallbackEndpoints)) {
     throw new PremortemError('o1js no longer exposes its fallback node list where premortem expects it.', 'internal');
