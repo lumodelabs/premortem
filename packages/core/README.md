@@ -1,9 +1,9 @@
-# @premortem/core
+# @lumode/premortem-core
 
 The engine of [premortem](https://github.com/lumodelabs/premortem): simulate a Mina zkApp transaction against the **real, current state** of mainnet or devnet before you send it, and get a plain-language reason if it would fail.
 
 ```ts
-import { simulate } from '@premortem/core';
+import { simulate } from '@lumode/premortem-core';
 
 const result = await simulate(tx.toJSON(), { network: 'devnet' });
 
@@ -20,6 +20,6 @@ What it checks: every proof against the verification key the account has on chai
 - `network` is `mainnet`, `devnet`, a GraphQL URL, or `{ graphql: [...] }`. The built-in endpoints are in `config/networks.json` in this package; the devnet one comes from Auro's status page, not official Mina docs.
 - Nothing is stored. The transaction lives in memory for the length of the call.
 
-Command line: [`@premortem/cli`](https://github.com/lumodelabs/premortem/tree/main/packages/cli). AI assistants: [`@premortem/mcp`](https://github.com/lumodelabs/premortem/tree/main/packages/mcp). Full documentation: https://github.com/lumodelabs/premortem
+Command line: [`premortem`](https://github.com/lumodelabs/premortem/tree/main/packages/cli). AI assistants: [`@lumode/premortem-mcp`](https://github.com/lumodelabs/premortem/tree/main/packages/mcp). Full documentation: https://github.com/lumodelabs/premortem
 
 MIT

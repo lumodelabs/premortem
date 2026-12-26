@@ -1,5 +1,5 @@
-import { verificationNote } from '@premortem/core';
-import type { SimulationResult } from '@premortem/core';
+import { verificationNote } from '@lumode/premortem-core';
+import type { SimulationResult } from '@lumode/premortem-core';
 
 const ref = (r: number | 'fee-payer') => (r === 'fee-payer' ? 'fee payer' : `AU #${r}`);
 

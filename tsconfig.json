@@ -2,7 +2,7 @@
   "compilerOptions": {
     "target": "ES2022",
     "useDefineForClassFields": false,
-    "paths": { "@premortem/core": ["./packages/core/src/index.ts"] },
+    "paths": { "@lumode/premortem-core": ["./packages/core/src/index.ts"] },
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
     "strict": true,

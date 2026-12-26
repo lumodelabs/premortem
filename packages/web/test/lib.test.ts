@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ALL_CODES } from '@premortem/core';
+import { ALL_CODES } from '@lumode/premortem-core';
 import { describeAccountUpdate, txDetails } from '../lib/account-update';
 import { compare, formatNanomina, shortKey, tokenLabel } from '../lib/format';
 import { HASH_PATTERN, looksLikeHash } from '../lib/hash';
@@ -59,7 +59,7 @@ describe('transaction hashes in the input', () => {
     expect(validateTx('5J').state).toBe('invalid-json');
     expect(validateTx('{"a":1}').state).toBe('not-zkapp');
   });
-  it('use the same rule as the server (@premortem/core)', () => {
+  it('use the same rule as the server (@lumode/premortem-core)', () => {
     expect(HASH_PATTERN.source).toBe(CORE_HASH_PATTERN.source);
   });
 });

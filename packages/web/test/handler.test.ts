@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PremortemError } from '@premortem/core';
+import { PremortemError } from '@lumode/premortem-core';
 import { EXAMPLES, DEMO_ADDRESSES } from '../lib/examples.generated';
 import { currentInFlight, handleSimulate, HandlerDeps, LIMITS, WireEvent } from '../lib/server/handler';
 import { getDemoSource } from '../lib/server/demo-chain';

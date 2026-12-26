@@ -1,4 +1,4 @@
-import type { SimulationResult } from '@premortem/core';
+import type { SimulationResult } from '@lumode/premortem-core';
 import type { CliIO } from '../src/run.js';
 
 export function fakeResult(over: Partial<SimulationResult> = {}): SimulationResult {

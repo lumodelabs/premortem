@@ -1,6 +1,6 @@
 import { parseArgs } from 'node:util';
-import { PremortemError, looksLikeHash, simulate as coreSimulate, simulateByHash as coreSimulateByHash } from '@premortem/core';
-import type { SimulationResult } from '@premortem/core';
+import { PremortemError, looksLikeHash, simulate as coreSimulate, simulateByHash as coreSimulateByHash } from '@lumode/premortem-core';
+import type { SimulationResult } from '@lumode/premortem-core';
 import { palette } from './ansi.js';
 import { formatHuman } from './format.js';
 

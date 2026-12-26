@@ -7,8 +7,8 @@ import {
   resolveEndpoints,
   simulate as coreSimulate,
   simulateByHash as coreSimulateByHash,
-} from '@premortem/core';
-import type { FoundTransaction, SimulationResult } from '@premortem/core';
+} from '@lumode/premortem-core';
+import type { FoundTransaction, SimulationResult } from '@lumode/premortem-core';
 import { formatReport } from './report.js';
 
 export interface ServerDeps {

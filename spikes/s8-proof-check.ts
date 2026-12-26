@@ -2,7 +2,7 @@
 // MirrorTarget, asks premortem about them (read-only: nothing is sent) and prints what it says about the proofs.
 import { readFileSync } from 'node:fs';
 import { Field, Mina, PrivateKey, PublicKey, fetchAccount, initializeBindings } from 'o1js';
-import { simulate } from '@premortem/core';
+import { simulate } from '@lumode/premortem-core';
 import { MirrorTarget, keysPath, networks } from './lib.js';
 
 await initializeBindings();

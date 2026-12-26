@@ -1,5 +1,5 @@
 {
-  "name": "@premortem/cli",
+  "name": "premortem",
   "version": "0.1.0",
   "license": "MIT",
   "type": "module",
@@ -20,7 +20,7 @@
     "prepack": "pnpm build"
   },
   "dependencies": {
-    "@premortem/core": "workspace:*"
+    "@lumode/premortem-core": "workspace:*"
   },
   "keywords": [
     "mina",

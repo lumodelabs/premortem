@@ -17,7 +17,7 @@
   "dependencies": {
     "@fontsource-variable/geist": "5.3.1",
     "@fontsource-variable/geist-mono": "5.3.1",
-    "@premortem/core": "workspace:*",
+    "@lumode/premortem-core": "workspace:*",
     "@tailwindcss/postcss": "^4.3.5",
     "next": "16.5.3",
     "react": "19.3.1",

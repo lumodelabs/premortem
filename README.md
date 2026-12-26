@@ -71,7 +71,7 @@ Then ask: *"Why would this transaction fail on devnet?"* Three read-only tools: 
 ### As a library
 
 ```ts
-import { simulate } from '@premortem/core';
+import { simulate } from '@lumode/premortem-core';
 
 const result = await simulate(tx.toJSON(), { network: 'devnet' });
 if (result.status === 'failed') console.log(result.failures[0].explanation.summary);
@@ -95,10 +95,10 @@ Packages:
 
 | Package | What |
 |---|---|
-| [`@premortem/core`](packages/core) | `simulate()` and the whole pipeline |
-| [`@premortem/cli`](packages/cli) | the `premortem` command |
+| [`@lumode/premortem-core`](packages/core) | `simulate()` and the whole pipeline |
+| [`premortem`](packages/cli) | the `premortem` command |
 | [`@premortem/web`](packages/web) | the web app (Next.js; o1js runs on the server only) |
-| [`@premortem/mcp`](packages/mcp) | the MCP server |
+| [`@lumode/premortem-mcp`](packages/mcp) | the MCP server |
 
 ## What it does not check
 

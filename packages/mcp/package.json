@@ -1,5 +1,5 @@
 {
-  "name": "@premortem/mcp",
+  "name": "@lumode/premortem-mcp",
   "version": "0.1.0",
   "license": "MIT",
   "type": "module",
@@ -21,7 +21,7 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",
-    "@premortem/core": "workspace:*",
+    "@lumode/premortem-core": "workspace:*",
     "zod": "4.6.7"
   },
   "keywords": [

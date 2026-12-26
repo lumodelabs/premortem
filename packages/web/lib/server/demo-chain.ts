@@ -1,7 +1,7 @@
 // A tiny deterministic chain for the examples. Example transactions cannot exist on mainnet, so they
 // are simulated against this one, and the UI says so ("demo chain").
 import { AccountUpdate, Bool, Field, Mina, PrivateKey, PublicKey, UInt32, initializeBindings } from 'o1js';
-import { InMemorySource, exclusive } from '@premortem/core';
+import { InMemorySource, exclusive } from '@lumode/premortem-core';
 import { DEMO_KEYS } from './demo-keys';
 
 export const demoKey = (name: keyof typeof DEMO_KEYS) => PrivateKey.fromBase58(DEMO_KEYS[name]);

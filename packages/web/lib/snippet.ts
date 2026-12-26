@@ -1,4 +1,4 @@
-import type { Failure } from '@premortem/core';
+import type { Failure } from '@lumode/premortem-core';
 import { formatJson } from './json';
 import type { Snippet } from './types';
 

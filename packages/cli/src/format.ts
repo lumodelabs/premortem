@@ -1,5 +1,5 @@
-import { formatMina, shortKey, verificationNote } from '@premortem/core';
-import type { AccountDiff, AccountUpdateRef, Failure, SimulationResult } from '@premortem/core';
+import { formatMina, shortKey, verificationNote } from '@lumode/premortem-core';
+import type { AccountDiff, AccountUpdateRef, Failure, SimulationResult } from '@lumode/premortem-core';
 import { Palette } from './ansi.js';
 
 export interface FormatOptions {

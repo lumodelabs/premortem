@@ -1,4 +1,4 @@
-import type { SimulationResult } from '@premortem/core';
+import type { SimulationResult } from '@lumode/premortem-core';
 
 // The one SimulationResult is the core's. The names below are slices of it, for the components.
 export type { SimulationResult };

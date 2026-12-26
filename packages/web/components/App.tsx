@@ -1,5 +1,5 @@
 'use client';
-import type { SimulationResult } from '@premortem/core';
+import type { SimulationResult } from '@lumode/premortem-core';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { EXAMPLES } from '../lib/examples.generated';
 import { txDetails } from '../lib/account-update';

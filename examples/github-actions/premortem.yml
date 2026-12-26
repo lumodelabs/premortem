@@ -3,8 +3,8 @@
 # premortem exit codes:  0 would succeed | 1 would fail | 2 tool error or no verdict
 # The job fails on 1 AND on 2 on purpose: "I could not tell" must never be a green check.
 #
-# NOTE: @premortem/cli is not published to npm yet. Until it is, build it from this repository
-# (the "Build premortem" step) instead of using `npx @premortem/cli`.
+# NOTE: premortem is not published to npm yet. Until it is, build it from this repository
+# (the "Build premortem" step) instead of using `npx premortem`.
 
 name: premortem
 

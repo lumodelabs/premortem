@@ -3,8 +3,8 @@
 //   (b) through simulate() (unsigned JSON + a snapshot of the same state)
 // and verdict, root failure codes and the diff have to agree.
 import { AccountUpdate, Bool, Field, Mina, Permissions, PrivateKey, PublicKey, TokenId, UInt32, UInt64, initializeBindings } from 'o1js';
-import { InMemorySource, exclusive, simulate } from '@premortem/core';
-import type { SimulationResult } from '@premortem/core';
+import { InMemorySource, exclusive, simulate } from '@lumode/premortem-core';
+import type { SimulationResult } from '@lumode/premortem-core';
 import { parseLedgerError } from '../../src/apply.js';
 import { plain } from '../../src/util.js';
 import { mulberry32 } from './rng.js';

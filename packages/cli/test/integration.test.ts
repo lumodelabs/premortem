@@ -1,6 +1,6 @@
 // The real core behind the CLI, with a proof-enabled local chain standing in for mainnet.
 import { beforeAll, describe, expect, it } from 'vitest';
-import { simulate } from '@premortem/core';
+import { simulate } from '@lumode/premortem-core';
 import { runCli } from '../src/run.js';
 import { World, buildUpdate, createWorld, sendUpdate } from '../../core/test/scenarios.js';
 import { makeIO } from './helpers.js';

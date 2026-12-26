@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PremortemError } from '@premortem/core';
+import { PremortemError } from '@lumode/premortem-core';
 import { EXIT, runCli } from '../src/run.js';
 import { failedResult, fakeResult, makeIO } from './helpers.js';
 

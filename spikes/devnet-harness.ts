@@ -6,7 +6,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { Mina, PrivateKey, PublicKey, fetchAccount, initializeBindings } from 'o1js';
-import { canonicalCode, findTransaction, simulate } from '@premortem/core';
+import { canonicalCode, findTransaction, simulate } from '@lumode/premortem-core';
 import { keysPath, networks, useNetwork } from './lib.js';
 
 const here = dirname(fileURLToPath(import.meta.url));

@@ -1,7 +1,7 @@
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { PremortemError } from '@premortem/core';
+import { PremortemError } from '@lumode/premortem-core';
 import { createServer, ServerDeps } from '../src/server.js';
 import { failedResult, fakeResult } from '../../cli/test/helpers.js';
 
@@ -149,7 +149,7 @@ describe('explain_failure', () => {
     expect(textOf(r)).toContain('is not a failure code premortem knows');
   });
   it('knows every code the engine can report', async () => {
-    const { ALL_CODES } = await import('@premortem/core');
+    const { ALL_CODES } = await import('@lumode/premortem-core');
     const { call } = await connect(deps());
     for (const c of ALL_CODES) expect((await call('explain_failure', { code: c })).structuredContent.known, c).toBe(true);
   });
