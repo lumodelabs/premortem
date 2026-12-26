@@ -81,3 +81,30 @@
   *, ::before, ::after, ::details-content { transition-duration: .01ms !important; }
   details[open] > :not(summary) { animation: none; }
 }
+
+/* The front page. */
+@utility title-hero { font-size: 52px; line-height: 1; font-weight: 600; letter-spacing: -.045em; text-wrap: balance; @variant wide { font-size: 92px; letter-spacing: -.055em; } }
+@utility lead { font-size: 18px; line-height: 1.5; text-wrap: pretty; @variant wide { font-size: 20px; } }
+@layer base {
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+}
+@layer components {
+  .monitor { position: relative; height: 150px; }
+  @media (width >= 801px) { .monitor { height: 220px; } }
+  .monitor svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .monitor path { fill: none; stroke: var(--ink); stroke-width: 3px; stroke-linejoin: round; }
+  .monitor [data-line="flat"] { stroke: var(--dead); stroke-width: 5px; }
+  /* Which line, which status and which result show is only data attributes on [data-hero]. */
+  [data-hero][data-run="broken"] [data-line="3"], [data-hero][data-run="fixed"] :is([data-line="snap"], [data-line="flat"]) { display: none; }
+  [data-hero][data-run="broken"][data-phase="done"] [data-line="2"] { stroke: var(--edge); stroke-linecap: round; stroke-dasharray: 0 8; }
+  [data-when] { display: none; }
+  [data-status="waiting"] > [data-when="waiting"], [data-status="ok"] > [data-when="ok"], [data-status="cancelled"] > [data-when="cancelled"], [data-status="failed"] > [data-when="failed"] { display: block; }
+  [data-result] > * { grid-area: 1 / 1; visibility: hidden; }
+  [data-phase="running"] [data-show="running"], [data-phase="done"][data-run="broken"] [data-show="broken"], [data-phase="done"][data-run="fixed"] [data-show="fixed"] { visibility: visible; }
+  /* The dot at the end of the line. */
+  .head { position: absolute; top: -6px; left: -6px; width: 12px; height: 12px; border-radius: 99px; visibility: hidden; z-index: 1; }
+  /* An example wakes up when the line reaches it. */
+  [data-excerpt] { transition: opacity .5s ease-out; }
+  [data-motion] [data-section]:not([data-on]) [data-excerpt] { opacity: .3; }
+}

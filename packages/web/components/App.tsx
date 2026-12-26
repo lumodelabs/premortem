@@ -6,6 +6,7 @@ import { txDetails } from '../lib/account-update';
 import { looksLikeHash } from '../lib/hash';
 import { type Network, networkReady } from '../lib/network';
 import { snippetFor } from '../lib/snippet';
+import { useTheme } from '../lib/theme';
 import type { Snippet, TxDetails } from '../lib/types';
 import { Premortem, type ViewState } from './Premortem';
 import { validateTx } from './TxInput';
@@ -31,23 +32,13 @@ function errorPhase(e: { kind?: string; message?: string; endpoints?: string[] }
 }
 
 export function App() {
-  const [theme, setThemeState] = useState<'light' | 'dark'>('light');
+  const [theme, setTheme] = useTheme();
   const [tx, setTx] = useState('');
   const [network, setNetwork] = useState<Network>({ kind: 'mainnet' });
   const [phase, setPhase] = useState<Phase>({ kind: 'input' });
   /** The request that is allowed to change the screen. Cancel, or a newer run, replaces it. */
   const active = useRef<AbortController | null>(null);
   const runCount = useRef(0);
-
-  useEffect(() => {
-    const t = document.documentElement.dataset.theme;
-    if (t === 'light' || t === 'dark') setThemeState(t);
-  }, []);
-  const setTheme = useCallback((t: 'light' | 'dark') => {
-    setThemeState(t);
-    document.documentElement.dataset.theme = t;
-    try { localStorage.setItem('premortem-theme', t); } catch { /* private mode */ }
-  }, []);
 
   // A new screen starts at the top.
   useEffect(() => { window.scrollTo(0, 0); }, [phase.kind]);
@@ -137,6 +128,6 @@ export function App() {
         if (phase.kind !== 'input' || phase.problem) setPhase({ kind: 'input' });
       }}
       examples={examples} network={network} onNetworkChange={(n) => { setNetwork(n); if (phase.kind === 'input' && phase.problem) setPhase({ kind: 'input' }); }} theme={theme} onThemeChange={setTheme}
-      onSimulate={simulate} onCancel={edit} onNew={newSimulation} onEdit={edit} />
+      onSimulate={simulate} onCancel={edit} onEdit={edit} />
   );
 }

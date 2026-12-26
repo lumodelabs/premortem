@@ -17,7 +17,7 @@ export function Pulse({ beat, lead = 0, run, at }: Props) {
   const p = beat && paths[beat];
   const rest = run ?? (beat ? runFor[beat] : 'solid');
   return (
-    <div aria-hidden className={at === undefined ? 'pulse' : 'pulse pulse-run'} style={{ '--i': at } as CSSProperties}>
+    <div aria-hidden data-beat={beat} data-lead={lead || undefined} className={at === undefined ? 'pulse' : 'pulse pulse-run'} style={{ '--i': at } as CSSProperties}>
       {p && lead > 0 && <i className="run-solid" style={{ top: 0, height: lead, bottom: 'auto' }} />}
       {p && (
         <svg viewBox="0 0 200 124" preserveAspectRatio="none" style={{ top: lead }}>

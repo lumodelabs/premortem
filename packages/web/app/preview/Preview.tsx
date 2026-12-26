@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Premortem, type ViewState } from '../../components/Premortem';
 import type { Network } from '../../lib/network';
+import { useTheme } from '../../lib/theme';
 import * as fx from './fixtures';
 
 const views = {
@@ -31,7 +32,7 @@ export function Preview() {
   const [tx, setTx] = useState('');
   const [answer, setAnswer] = useState<Name>('failed');
   const [network, setNetwork] = useState<Network>({ kind: 'mainnet' });
-  const [theme, setTheme] = useState<'light' | 'dark'>('light');
+  const [theme, changeTheme] = useTheme();
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
 
   useEffect(() => {
@@ -40,19 +41,9 @@ export function Preview() {
     const initial: Name = s && s in views ? (s as Name) : 'empty';
     setName(initial);
     setTx(txFor(initial));
-    let saved: string | null = null;
-    try { saved = localStorage.getItem('premortem-theme'); } catch {}
-    const t = q.get('theme') ?? saved;
-    if (t === 'dark' || t === 'light') setTheme(t);
     return () => timers.current.forEach(clearTimeout);
   }, []);
 
-  useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
-
-  const changeTheme = useCallback((t: 'light' | 'dark') => {
-    setTheme(t);
-    try { localStorage.setItem('premortem-theme', t); } catch {}
-  }, []);
   const show = useCallback((n: Name) => { timers.current.forEach(clearTimeout); setName(n); window.scrollTo(0, 0); }, []);
   const simulate = useCallback(() => {
     show('running');
@@ -60,7 +51,6 @@ export function Preview() {
     timers.current = [setTimeout(() => setStage(1), 700), setTimeout(() => setStage(2), 1400), setTimeout(() => show(answer), 2100)];
   }, [answer, show]);
   const edit = useCallback(() => show('ready'), [show]);
-  const reset = useCallback(() => { show('empty'); setTx(''); }, [show]);
 
   if (!name) return null;
   const view: ViewState = name === 'running' ? { kind: 'running', stage } : views[name];
@@ -69,6 +59,6 @@ export function Preview() {
       onTxChange={(v) => { setTx(v); setName('ready'); }}
       examples={examples.map(([label, n]) => ({ label, load: () => { setTx(fx.exampleTx); setAnswer(n); setName('ready'); } }))}
       network={network} onNetworkChange={setNetwork} theme={theme} onThemeChange={changeTheme}
-      onSimulate={simulate} onCancel={edit} onNew={reset} onEdit={edit} />
+      onSimulate={simulate} onCancel={edit} onEdit={edit} />
   );
 }
